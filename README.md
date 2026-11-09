@@ -63,22 +63,6 @@ The rules that matter for correctness are about who sees what, and how soon:
 
 The test data, the "fixture", is a seeded social graph. At 1× data (the "laptop-v4" fixture) it has about 50,000 users, 250,000 posts, 2.5 million follows and 500,000 likes. Load is stated as a multiple of the baseline request rate: at 1× the workload generator issues about 280 user actions per second, mostly home-feed reads, so 4× is about 1,100 and 8× about 2,200 per second. The full user-level contract is in [`experiments/experiment-02/iteration-02/spec/FUNCTIONAL-SPEC.md`](experiments/experiment-02/iteration-02/spec/FUNCTIONAL-SPEC.md).
 
-## Experiment index
-
-| Experiment | Directory | What it does |
-|---|---|---|
-| Baseline | [`baseline/`](baseline) | The starting system: one reference specification, implementation and tests, sized for a quick run within a fixed resource budget. Its architecture is described in [`baseline-architecture.pdf`](baseline-architecture.pdf). |
-| Experiment 1, stage 1 | [`experiments/experiment-01/iteration-01/`](experiments/experiment-01/iteration-01) | Shard-side assembly of home-feed pages. Errors fell from 50.6% to zero at 1×; the bounded-backlog gate still failed. |
-| Experiment 1, stage 2 | [`experiments/experiment-01/iteration-02/`](experiments/experiment-01/iteration-02) | A control-free, notification-driven event path. The p99 time for a like to show in the like count ("counter") and for a new post to reach followers' feeds ("push") fell from about 1.5 to 1.8 s to 0.2 s. |
-| Experiment 1, stage 3 | [`experiments/experiment-01/iteration-03/`](experiments/experiment-01/iteration-03) | A per-source relay and hydrate-index fix. 1× goals improved, but 2× failed at 26.7% errors. |
-| Experiment 1, stage 4 | [`experiments/experiment-01/iteration-04/`](experiments/experiment-01/iteration-04) | Redivided the resource envelope and bounded API heap and route refresh. No improvement; 90% errors at 2×. |
-| Experiment 1, stage 5 | [`experiments/experiment-01/iteration-05/`](experiments/experiment-01/iteration-05) | **Conventional Distributed.** A fault-tolerance model with tiered consistency (safety facts exact, own actions read-your-writes, others' content bounded-stale) and round-based shard RPC. Zero errors at 1× and 2×; accepted as experiment 1's outcome and the reference for experiment 2. |
-| Experiment 2, iteration 1 | [`experiments/experiment-02/iteration-01/`](experiments/experiment-02/iteration-01) | **Monolithic In-Memory.** Redesign from the functional specification: one PostgreSQL datastore plus one Rust engine holding serving state in memory. Viable at 4× and 8×. |
-| Experiment 2, iteration 2 | [`experiments/experiment-02/iteration-02/`](experiments/experiment-02/iteration-02) | **Specialised Distributed PostgreSQL.** Horizontal scaling with specialised PostgreSQL serving cells in replication groups. Results are reported for the C-Optimised version. |
-| Experiment 2, iteration 2 C-Optimised | [`experiments/experiment-02/iteration-02-optimisation/`](experiments/experiment-02/iteration-02-optimisation) | **Specialised Distributed PostgreSQL, optimised.** A separate optimisation round on iteration 2's architecture and original goals. Same architecture, with fault tolerance fixed in the C serving engine; results [below](#results). |
-
-Experiment 1's results are in each stage's `evidence/results.json`.
-
 ## Verification and documents
 
 The independent verification harness, what it is for, what a run does and how to run it are

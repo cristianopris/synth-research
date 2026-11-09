@@ -4,7 +4,7 @@ Every document in this package, other than files inside the runnable `code/` tre
 
 **Overview**
 
-- [`README.md`](README.md): overview, use case, experiment index, results and methodology.
+- [`README.md`](README.md): overview, use case, results and methodology.
 - [`verification/README.md`](verification/README.md): the independent verification harness and how to run it.
 - [`DOCUMENTS.md`](DOCUMENTS.md): this index.
 - [`ai-architecture-evolution.pdf`](ai-architecture-evolution.pdf): one-page overview of how the architecture evolved, with measured performance, for experiments 1 and 2.
