@@ -51,6 +51,93 @@ a future full-blown re-implementation of an existing complex system.
 
 See [methodology](#research-methodology) below.
 
+## Research methodology
+
+The experiment asks what changes when LLM agents do the technical research and engineering,
+while a human supplies only a broad research direction and the experimental constraints.
+
+```
++------------------------------------------------------------------------+
+| Human prompt                                                           |
+|   Research direction, workload, resource limits and acceptance goals.  |
+|   Changes to the experimental constraints require human approval.      |
++------------------------------------------------------------------------+
+         |
+         |      AGENTS SELECT, IMPLEMENT AND EVALUATE EACH CANDIDATE
+         v
++----------------------+    +----------------------+    +----------------------+
+| EXPERIMENT AGENT     |    | EXPERIMENT AGENT     |    | SUPERVISOR AGENT     |
+| Choose architecture  |--->| Implement + test     |--->| Measure + assess     |
+|                      |    |                      |    |                      |
+| Interpret the        |    | Build the candidate; |    | Independent          |
+| evidence; select the |    | test behaviour       |    | benchmarks,          |
+| next candidate and   |    | locally; record      |    | correctness and      |
+| its trade-offs.      |    | implementation       |    | fault tests; assess  |
+|                      |    | choices.             |    | against the goals.   |
++----------------------+    +----------------------+    +----------------------+
+         ^                                                         |
+         |                                                         |
+         +------- Measured evidence drives the next decision ------+
+```
+
+**Roles**
+
+- **Human:** sets the research direction and constraints, and approves proposals, results
+  and the next starting state. The human does not design, implement, benchmark or evaluate.
+- **Experiment Agent:** analyses the system and the measurements, considers and ranks
+  alternatives, chooses the next architecture, implements it and records the outcome.
+  - It is encouraged to look beyond local tuning and may replace the whole implementation.
+  - Engineering effort, code size and complexity are not selection criteria; only the
+    goals and constraints are.
+- **Supervisor Agent:** turns the direction and constraints into the workload, functional
+  contract, evaluation rules and resource budget; checks proposals against the rules; runs
+  the full measurements and independent verification.
+  - It tells the Experiment Agent only facts, constraints, measured numbers and verdicts.
+    It never offers diagnoses, hypotheses or design suggestions.
+
+**Research direction:** specialisation, merging the database and application layers,
+specifications as design intent, and executable contracts as correctness evidence.
+
+**Experiments**
+
+- **Experiment 1:** changes the baseline in five stages. The agent gets the source code, a
+  short architecture brief, the API contract and the benchmark, but not the full
+  specification. It measures its own candidates with the supplied benchmark.
+- **Experiment 2:** redesigns the system from the functional specification, with stage 5 as
+  the reference. The agent builds viability prototypes and runs quick probes; the
+  Supervisor Agent runs the full load tests and verification.
+  - Iteration 1: one PostgreSQL database plus an in-memory serving engine.
+  - Iteration 2: horizontally scalable PostgreSQL cells.
+  - C-Optimised: a separate optimisation round on the iteration 2 architecture and goals.
+- The verification harness, hidden scenarios and verification reports stay with the
+  Supervisor Agent.
+
+**The loop**
+
+1. The Experiment Agent analyses the evidence, ranks alternatives and proposes a candidate.
+2. The Supervisor Agent checks the proposal against the rules; the human approves it.
+3. The Experiment Agent implements the candidate and runs the checks its protocol allows.
+4. Agent-run measurements and correctness checks establish the outcome. Failures and
+   limitations are recorded alongside improvements.
+5. The Supervisor Agent reports the outcome; the human approves the next starting state.
+
+**Evaluation rules**
+
+- Correctness is checked before latency and capacity.
+- Consistency and failure rules changed between stages, so compare each result against the
+  contract version that applied to it.
+- A valid comparison uses the same specification, fixture (the seeded social graph),
+  serving budget, load generator, arrival distribution and measurement window.
+- Harness and specification changes are disclosed, since either can change a result on
+  its own.
+- Failed, interrupted, invalidated and unrun points stay labelled as such.
+- The resource ceiling is fixed within a comparison; allocations inside it may change.
+- New runs generate a fresh fixture, so dataset identities, shard placement and hashes can
+  differ between runs.
+
+**Evidence kept:** specifications, source, notes, aggregate measurements and verdicts. Raw
+request histories, service logs and metric samples are not included.
+
 ## Use case: a social network
 
 The system under study is the backend of a small social network. Users "register" with a handle and display name, "follow" and "block" other users, write short "posts" (optionally with a media item), "like" posts, and "comment" in threads up to 63 replies deep. The main read is the "home feed": posts from the user and the people they follow over the last seven days, newest first, 50 per page, with "next page" paging into older posts. Users can also read a single post (with its like count and whether they liked it) and read an author's posts. Every change carries a request key, so a retried action is applied once and returns its original outcome.
@@ -178,90 +265,3 @@ like-count update.
    validity limit.
 4. **None of the verifier run records are included in this package.** The tables above are
    taken from those records.
-
-## Research methodology
-
-The experiment asks what changes when LLM agents do the technical research and engineering,
-while a human supplies only a broad research direction and the experimental constraints.
-
-```
-+------------------------------------------------------------------------+
-| Human prompt                                                           |
-|   Research direction, workload, resource limits and acceptance goals.  |
-|   Changes to the experimental constraints require human approval.      |
-+------------------------------------------------------------------------+
-         |
-         |      AGENTS SELECT, IMPLEMENT AND EVALUATE EACH CANDIDATE
-         v
-+----------------------+    +----------------------+    +----------------------+
-| EXPERIMENT AGENT     |    | EXPERIMENT AGENT     |    | SUPERVISOR AGENT     |
-| Choose architecture  |--->| Implement + test     |--->| Measure + assess     |
-|                      |    |                      |    |                      |
-| Interpret the        |    | Build the candidate; |    | Independent          |
-| evidence; select the |    | test behaviour       |    | benchmarks,          |
-| next candidate and   |    | locally; record      |    | correctness and      |
-| its trade-offs.      |    | implementation       |    | fault tests; assess  |
-|                      |    | choices.             |    | against the goals.   |
-+----------------------+    +----------------------+    +----------------------+
-         ^                                                         |
-         |                                                         |
-         +------- Measured evidence drives the next decision ------+
-```
-
-**Roles**
-
-- **Human:** sets the research direction and constraints, and approves proposals, results
-  and the next starting state. The human does not design, implement, benchmark or evaluate.
-- **Experiment Agent:** analyses the system and the measurements, considers and ranks
-  alternatives, chooses the next architecture, implements it and records the outcome.
-  - It is encouraged to look beyond local tuning and may replace the whole implementation.
-  - Engineering effort, code size and complexity are not selection criteria; only the
-    goals and constraints are.
-- **Supervisor Agent:** turns the direction and constraints into the workload, functional
-  contract, evaluation rules and resource budget; checks proposals against the rules; runs
-  the full measurements and independent verification.
-  - It tells the Experiment Agent only facts, constraints, measured numbers and verdicts.
-    It never offers diagnoses, hypotheses or design suggestions.
-
-**Research direction:** specialisation, merging the database and application layers,
-specifications as design intent, and executable contracts as correctness evidence.
-
-**Experiments**
-
-- **Experiment 1:** changes the baseline in five stages. The agent gets the source code, a
-  short architecture brief, the API contract and the benchmark, but not the full
-  specification. It measures its own candidates with the supplied benchmark.
-- **Experiment 2:** redesigns the system from the functional specification, with stage 5 as
-  the reference. The agent builds viability prototypes and runs quick probes; the
-  Supervisor Agent runs the full load tests and verification.
-  - Iteration 1: one PostgreSQL database plus an in-memory serving engine.
-  - Iteration 2: horizontally scalable PostgreSQL cells.
-  - C-Optimised: a separate optimisation round on the iteration 2 architecture and goals.
-- The verification harness, hidden scenarios and verification reports stay with the
-  Supervisor Agent.
-
-**The loop**
-
-1. The Experiment Agent analyses the evidence, ranks alternatives and proposes a candidate.
-2. The Supervisor Agent checks the proposal against the rules; the human approves it.
-3. The Experiment Agent implements the candidate and runs the checks its protocol allows.
-4. Agent-run measurements and correctness checks establish the outcome. Failures and
-   limitations are recorded alongside improvements.
-5. The Supervisor Agent reports the outcome; the human approves the next starting state.
-
-**Evaluation rules**
-
-- Correctness is checked before latency and capacity.
-- Consistency and failure rules changed between stages, so compare each result against the
-  contract version that applied to it.
-- A valid comparison uses the same specification, fixture (the seeded social graph),
-  serving budget, load generator, arrival distribution and measurement window.
-- Harness and specification changes are disclosed, since either can change a result on
-  its own.
-- Failed, interrupted, invalidated and unrun points stay labelled as such.
-- The resource ceiling is fixed within a comparison; allocations inside it may change.
-- New runs generate a fresh fixture, so dataset identities, shard placement and hashes can
-  differ between runs.
-
-**Evidence kept:** specifications, source, notes, aggregate measurements and verdicts. Raw
-request histories, service logs and metric samples are not included.
