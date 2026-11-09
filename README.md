@@ -49,8 +49,6 @@ a future full-blown re-implementation of an existing complex system.
 - `experiments/experiment-02/`: iterations 1 and 2, plus the separate optimisation work.
 - `verification/`: the independent contract and executable setup (see [`verification/README.md`](verification/README.md)).
 
-See [methodology](#research-methodology) below.
-
 ## Research methodology
 
 The experiment asks what changes when LLM agents do the technical research and engineering,
