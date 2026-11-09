@@ -1,0 +1,6 @@
+/target/
+.DS_Store
+.env
+.env.*
+results/
+__pycache__/

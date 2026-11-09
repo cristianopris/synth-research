@@ -1,0 +1,12 @@
+CREATE EXTENSION IF NOT EXISTS ltree;
+CREATE TEMP TABLE direct_probe(depth int primary key,path ltree);
+CREATE INDEX ON direct_probe USING gist(path);
+DO $$ DECLARE p ltree := ''::ltree; d int; BEGIN FOR d IN 0..63 LOOP p := CASE WHEN d=0 THEN ''::ltree ELSE p END || text2ltree('c'||replace(uuidv7()::text,'-','')); BEGIN INSERT INTO direct_probe VALUES(d,p); EXCEPTION WHEN OTHERS THEN RAISE NOTICE 'direct index failure depth=%, levels=%, bytes=%, error=%',d,nlevel(p),pg_column_size(p),SQLERRM; EXIT; END; END LOOP; END $$;
+SELECT max(depth) AS direct_max_depth FROM direct_probe;
+CREATE TEMP TABLE prefix_probe(depth int,path ltree);
+CREATE INDEX ON prefix_probe USING gist(subpath(path,0,least(nlevel(path),24)));
+DO $$ DECLARE p ltree := ''::ltree; d int; branch int; BEGIN FOR branch IN 0..3 LOOP p := ''::ltree; FOR d IN 0..63 LOOP p := p || text2ltree('c'||replace(uuidv7()::text,'-','')); INSERT INTO prefix_probe VALUES(d,p); END LOOP; END LOOP; END $$;
+SELECT max(depth),count(*),max(pg_column_size(path)) FROM prefix_probe;
+SELECT count(*) AS mismatched_subtrees FROM prefix_probe parent WHERE (SELECT array_agg(child.path::text ORDER BY child.path) FROM prefix_probe child WHERE child.path <@ parent.path) IS DISTINCT FROM (SELECT array_agg(child.path::text ORDER BY child.path) FROM prefix_probe child WHERE subpath(child.path,0,least(nlevel(child.path),24)) <@ subpath(parent.path,0,least(nlevel(parent.path),24)) AND child.path <@ parent.path);
+SET enable_seqscan=off;
+EXPLAIN SELECT * FROM prefix_probe WHERE subpath(path,0,least(nlevel(path),24)) <@ (SELECT subpath(path,0,24) FROM prefix_probe WHERE depth=50 LIMIT 1) AND path <@ (SELECT path FROM prefix_probe WHERE depth=50 LIMIT 1);

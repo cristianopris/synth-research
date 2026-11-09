@@ -1,0 +1,77 @@
+name: synth-public-e2-i01
+# Serving budget: db + engine = 4.95 CPU / 6,336 MiB. driver and migrate run outside it.
+services:
+  db:
+    image: postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
+    cpus: 1.45
+    mem_limit: 2560m
+    shm_size: 512m
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: synth
+      POSTGRES_PASSWORD: synth
+      POSTGRES_DB: synth
+    command: [postgres, -c, shared_buffers=1024MB, -c, work_mem=16MB, -c, maintenance_work_mem=256MB,
+              -c, max_connections=40, -c, wal_level=replica, -c, fsync=on, -c, synchronous_commit=on,
+              -c, full_page_writes=on, -c, checkpoint_timeout=15min, -c, max_wal_size=2GB,
+              -c, jit=off, -c, max_parallel_workers_per_gather=0, -c, log_min_duration_statement=250ms,
+              -c, idle_in_transaction_session_timeout=10s]
+    volumes: [db_data:/var/lib/postgresql]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U synth -d synth"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+    networks: [social]
+  engine:
+    build: .
+    image: synth-public-e2-i01-app:latest
+    command: [engine]
+    cpus: 3.5
+    mem_limit: 3776m
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: "host=db user=synth password=synth dbname=synth"
+      ENGINE_THREADS: "3"
+      ENGINE_ADMISSION: "512"
+      ENGINE_WRITE_CONNECTIONS: "8"
+    volumes: [secrets:/secrets]
+    depends_on:
+      db: {condition: service_started}
+    healthcheck:
+      test: [CMD, curl, -fsS, "http://localhost:8080/health"]
+      interval: 2s
+      timeout: 2s
+      retries: 90
+    networks: [social]
+  driver:
+    profiles: [harness]
+    build: .
+    image: synth-public-e2-i01-app:latest
+    command: [driver]
+    cpus: 1.0
+    mem_limit: 1g
+    environment:
+      ENGINE_URL: "http://engine:8080"
+    volumes: [secrets:/secrets:ro]
+    networks: [social]
+  migrate:
+    profiles: [migrate]
+    build: .
+    image: synth-public-e2-i01-app:latest
+    command: [migrate]
+    cpus: 1.0
+    mem_limit: 1g
+    environment:
+      DATABASE_URL: "host=db user=synth password=synth dbname=synth"
+      ENGINE_URL: "http://engine:8080"
+    volumes: [export:/export:ro, secrets:/secrets]
+    networks: [social]
+networks:
+  social: {}
+volumes:
+  db_data: {}
+  secrets: {}
+  export:
+    external: true
+    name: "${EXPORT_VOLUME:-synth-public-export}"

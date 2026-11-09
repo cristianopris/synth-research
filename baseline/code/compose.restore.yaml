@@ -1,0 +1,12 @@
+# Use only after physical restore has verified fresh destination files.
+services:
+  control:
+    volumes: [control_restore:/var/lib/postgresql, control_archive:/archive, secrets:/secrets:ro]
+  shard0:
+    volumes: [shard0_restore:/var/lib/postgresql, shard0_archive:/archive, secrets:/secrets:ro]
+  shard1:
+    volumes: [shard1_restore:/var/lib/postgresql, shard1_archive:/archive, secrets:/secrets:ro]
+  shard2:
+    volumes: [shard2_restore:/var/lib/postgresql, shard2_archive:/archive, secrets:/secrets:ro]
+  shard3:
+    volumes: [shard3_restore:/var/lib/postgresql, shard3_archive:/archive, secrets:/secrets:ro]

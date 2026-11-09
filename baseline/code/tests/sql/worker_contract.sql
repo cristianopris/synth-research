@@ -1,0 +1,20 @@
+BEGIN;
+UPDATE feed_state SET admission_fenced=false,storage_overloaded=false;
+UPDATE storage_health SET checked_at=now();
+INSERT INTO bucket_fences SELECT ns,b::smallint,1,'ACTIVE' FROM unnest(ARRAY['USER','PAIR','THREAD']) ns CROSS JOIN generate_series(0,255)b ON CONFLICT DO NOTHING;
+INSERT INTO source_identity VALUES(true,0,uuidv7(),now());
+INSERT INTO capture_state SELECT true,incarnation,1,'0/0',now() FROM source_identity;
+INSERT INTO receive_state SELECT 0,incarnation,0,0,0,now(),now() FROM source_identity;
+DO $$DECLARE a uuid:=uuidv7(); b uuid:=uuidv7(); k uuid:=uuidv7(); p jsonb; r jsonb; again jsonb; evt jsonb; inc uuid; j jsonb; token uuid; done bool; BEGIN
+INSERT INTO users VALUES(a,'worker_a','A','ACTIVE','PUSH',0,0,now(),NULL),(b,'worker_b','B','ACTIVE','PUSH',0,0,now(),NULL);
+p:=jsonb_build_object('body','Hello');r:=api_mutate(a,1,'create-post',k,p);again:=api_mutate(a,1,'create-post',k,p);IF r<>again OR (SELECT count(*) FROM posts WHERE author_id=a)<>1 THEN RAISE EXCEPTION 'idempotency';END IF;
+IF api_mutate(a,1,'create-post',k,jsonb_build_object('body','changed'))->>'status'<>'409' THEN RAISE EXCEPTION 'conflict'; END IF;
+p:=jsonb_build_object('target_id',a,'active',true,'mode','PUSH');r:=api_mutate(b,1,'follow',uuidv7(),p);IF r->'body'->>'edge_version'<>'1' THEN RAISE EXCEPTION 'follow';END IF;
+SELECT incarnation INTO inc FROM source_identity;
+SELECT to_jsonb(o) INTO evt FROM outbox o WHERE kind='PostCreated'; PERFORM append_journal('0/100','0/110',now(),jsonb_build_array(evt)); PERFORM append_journal('0/100','0/110',now(),jsonb_build_array(evt));IF (SELECT next_offset FROM capture_state)<>2 THEN RAISE EXCEPTION 'capture duplicate';END IF;
+SELECT to_jsonb(e) INTO evt FROM journal_events e;PERFORM receive_batch(0::smallint,inc,jsonb_build_array(evt));PERFORM receive_batch(0::smallint,inc,jsonb_build_array(evt));IF (SELECT received_through FROM receive_state)<>1 OR (SELECT feed_applied_through FROM receive_state)<>0 THEN RAISE EXCEPTION 'receipt frontier';END IF;
+j:=claim_job('FANOUT');token:=(j->>'lease_token')::uuid;BEGIN PERFORM apply_job(0::smallint,inc,1,'FANOUT',uuidv7());RAISE EXCEPTION 'stale lease accepted';EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'LEASE_LOST' THEN RAISE;END IF;END;
+done:=apply_job(0::smallint,inc,1,'FANOUT',token);IF NOT done OR (SELECT count(*) FROM feed_g_1 WHERE viewer_id=b)<>1 OR (SELECT feed_applied_through FROM receive_state)<>1 THEN RAISE EXCEPTION 'fanout';END IF;
+BEGIN PERFORM receive_batch(0::smallint,inc,jsonb_build_array(evt||jsonb_build_object('offset',3)));RAISE EXCEPTION 'gap accepted';EXCEPTION WHEN raise_exception THEN IF SQLERRM NOT LIKE 'EXPECTED_OFFSET%' THEN RAISE;END IF;END;
+END$$;
+ROLLBACK;

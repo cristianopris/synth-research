@@ -1,0 +1,21 @@
+[package]
+name = "synth-social"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+postgres = { version = "0.19.14", features = ["with-uuid-1", "with-serde_json-1", "with-chrono-0_4"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["serde", "v7"] }
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+hmac = "0.12"
+base64 = "0.22"
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync"] }
+axum-server = { version = "0.7", features = ["tls-rustls-no-provider"] }
+rustls = { version = "0.23", features = ["ring"], default-features = false }
+serde_urlencoded = "0.7"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }

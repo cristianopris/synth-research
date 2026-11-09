@@ -1,0 +1,6 @@
+# syntax=docker/dockerfile:1
+# Development image: PostgreSQL 18.3 server headers and a C toolchain, to compile ext/ without a host toolchain.
+FROM postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-server-dev-18 gcc make libc6-dev libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /build

@@ -1,0 +1,844 @@
+Social network baseline specification
+Baseline B1   •   Version 1.1   •   Mac profile M1   •   [unspecified]
+Purpose. Specify a database-centred social network reference system that runs entirely in Docker on one Mac laptop. It provides a reproducible starting point for the original investigation into cross-layer optimisation of large-scale distributed systems. The application’s authoritative mutations, indexes, durable work state and set-based feed updates live in Postgres. Small services provide routing, transport and read orchestration.
+This revision replaces the multi-machine deployment with the Mac M1 execution profile. It is an implementation specification, not a runnable Compose bundle or a report of a running system. Capacity figures and latency targets are proposed evaluation parameters. No throughput or correctness results are claimed.
+
+Fixed baseline choice
+B1 decision
+Storage
+Four Postgres 18 shard containers and one control container in one Docker Desktop VM; all persistent state is WAL logged.
+Feed
+Chronological, seven-day window; static hybrid push and pull; 50 items per page.
+Distribution
+256 logical buckets per ownership namespace; users and their feeds are colocated.
+Processing
+Transactional outbox, logical decoding, durable Postgres journals and local SQL workers.
+Reference boundary
+No autonomous engineering, generated operators, RocksDB, DuckDB, ranking or online repartitioning.
+
+B1/M1 intentionally exposes write amplification, cross-shard reads and graph skew within one shared host. Future versions may improve these costs only while preserving the observable contract and disclosing changes to durability or resources.
+
+Original problem and the role of this baseline
+The original problem is how to implement a large-scale social network with the system’s data-intensive behaviour inside the database, using Postgres as the primary foundation. DuckDB and RocksDB were possible complements, rather than required components. The broader research goal is to expose opportunities for AI-assisted optimisation and code synthesis across distributed-system layers.
+The workload is read-heavy: roughly 100 feed reads for every published post. The social graph is heavy-tailed, so a few authors have vastly more followers than ordinary accounts. Content arrives over time and is usually read newest first. These properties make data placement, materialisation, indexing and execution tightly related decisions.
+What cross layer optimisation means here
+A change may span several normally separate layers: which followers are local to a shard, which index enumerates them, when a feed is materialised, how a batch is stored, and how candidates are merged and filtered. For example, changing from B-tree feed rows to an LSM representation also changes batching, retention, replay and the read operator. Optimising just an isolated SQL statement would miss much of this design space.
+Original design concern
+How B1 makes it concrete
+Move work into the database
+Authoritative mutations, relationship indexes, durable work state and set-based local fanout execute through Postgres transactions.
+Read versus write materialisation
+A fixed hybrid feed uses PUSH for ordinary authors and PULL for seeded hubs. Both paths have the same chronological visibility contract.
+Authority versus disposable state
+Users, posts, graph, likes, blocks and comments are authoritative; feeds and count mirrors are derived and rebuildable.
+Distributed graph and event processing
+Four independent database processes own logical buckets and exchange ordered committed events. Each destination expands local recipients through its reverse follow index.
+A stable optimisation target
+Fixed semantics, indexes, resource budgets, deterministic traces, an independent oracle and failure tests define the reference for later changes.
+
+Autonomous engineering is deferred. This specification defines a baseline to be implemented by ordinary engineering methods; it includes no agent, generated database operator or adaptive runtime policy. Future human or AI changes can be compared against the same reference contract.
+
+What the laptop proof of concept establishes
+The target is a faithful small distributed system running on one physical computer. Four Postgres containers retain independent connections, commits, WAL, ownership and failure/restart behaviour. They are not four schemas inside one database. The control database, API, workers, test clients, oracle, telemetry and backup utilities also run in containers.
+The laptop demo can establish
+It cannot establish by itself
+Correct routing, local follower enumeration and idempotent feed updates
+Capacity of a production-scale social network or linear scaling across machines
+PUSH/PULL cost differences under one fixed host budget
+Real data-centre network latency, bandwidth or independent disk performance
+Crash recovery, replay, leases, fencing and correctness under injected delay
+Availability under independent physical-machine, rack or region failure
+Relative CPU, WAL, I/O and latency effects of an implementation change
+Disaster recovery from loss of the Mac and its Docker virtual disk
+Reproducible experiments with graph skew and hot posts
+Ranking quality, private-account semantics or a complete production product
+
+What stays fixed and what changes
+The logical B1 architecture and observable contracts remain the benchmark reference: 256 buckets per namespace, four shards, exact block checks, seven-day chronological feeds, durable outboxes and applied frontiers. M1 changes the physical topology, memory and CPU budgets, dataset size, load and operational procedures to fit a laptop. Results are labelled B1/M1 and compared only under the same profile.
+The default target is a Mac with at least 16 GiB of physical memory and sufficient CPU capacity to allocate six virtual CPUs to Docker Desktop. Allocate 10 GiB to the Docker VM and leave at least 60 GiB free on the host SSD. These are proposed POC resource requirements, not Docker’s minimum requirements. A 24–32 GiB Mac provides more host headroom; the standard M1 container caps remain unchanged for comparison.
+Use native Linux ARM64 images on Apple silicon and native Linux AMD64 images on Intel. Build the Rust application in a multi-stage container image; no local Rust, Python, Postgres, Kafka, cloud account or external object service is required. Docker Desktop, its Compose CLI and a supported macOS version are the host prerequisites. Record actual hardware and versions. [8–10]
+A browser is optional for inspecting results; it is not a server dependency. Once images are built or pulled, the demonstration and benchmark require no external service. All synthetic identities and media references are local. Smaller hardware may run the smoke fixture but is not assumed to satisfy the M1 performance targets.
+
+1 Reading guide and conformance
+A conforming B1 implementation follows the data ownership, API semantics, transaction boundaries and benchmark rules in this document. “Must” denotes a correctness requirement. Tunable values are frozen in the run manifest; they do not change automatically during a measured run.
+Sections
+What they settle
+2–4B
+Scope, consistency, identifiers, ownership, Docker deployment and runbook.
+5–10
+Authoritative and derived schemas, exact index inventory and durable worker state.
+11–13
+External APIs, errors, idempotency and mutation transactions.
+14–17
+Local fanout, follow backfill, ordered capture, transport and recovery checkpoints.
+18–20
+Feed merge, cursors, permission checks, counters and comments.
+21–24
+Retention, operations, failure recovery, rebuilds and controlled bucket movement.
+25–28
+Fixture, workload, measurements, correctness tests and implementation acceptance.
+29
+Explicit evolution points and source references.
+
+Normative representation
+Schema tables list all required fields and indexes. PK means a primary key and its backing B-tree; UQ means a unique constraint and its backing B-tree. Do not add a second index duplicating a PK or UQ. Unless stated otherwise, fields are NOT NULL, indexes are B-trees, timestamps are timestamptz in UTC, counters and versions are bigint, and resource IDs are uuid. Reused fields keep their declared type: source_id/shard_id are smallint; incarnation and event_id are uuid; offsets and ownership epochs are bigint; namespace is USER|PAIR|THREAD. Enumerated values use text with CHECK constraints.
+The SQL examples specify algorithmic shape. Production migrations must supply the listed constraints, grants and ownership checks. This document is not a claim that the examples have been executed or benchmarked.
+Baseline implementation units
+Unit
+Responsibility
+Database migrations and functions
+Typed tables; mutation functions; fanout and counter SQL; ownership fencing.
+Rust API and router
+Authentication boundary, request validation, owner routing, exact permission RPCs, merge and cursors.
+Rust shard workers
+pgoutput decoding, journal capture, relay, durable job execution and maintenance.
+Benchmark and oracle
+Deterministic fixture, open-loop clients, independent model, failure injection and result bundle.
+
+Services are separate processes. Each worker operates through documented SQL transactions. No custom Postgres storage engine, planner hook, C extension or background-worker extension is needed.
+
+2 Scope and observable guarantees
+Capability
+B1 contract
+Accounts and public posts
+Register a unique handle, update display name, publish immutable post bodies, and tombstone posts or accounts.
+Graph
+Follow and unfollow public accounts. No self-follow. At most 5,000 active followees in the standard profile.
+Home and author feeds
+Descending UUID order, seven-day home window, page size 1–50; home includes the viewer’s own posts.
+Interactions
+Set like membership, read eventual counts, create root comments and replies, read threads, tombstone own comments.
+Blocking
+Either direction of a block prohibits visibility and new interactions between the pair. Exact authoritative checks govern reads.
+Excluded
+Private accounts, login provider, direct messages, search, recommendation ranking, ads, media upload/processing and federation.
+
+Consistency boundaries
+An authoritative mutation is acknowledged only after its owner’s transaction commits durably. A retry with the same scoped idempotency key returns the committed response. Single-owner operations are transactional; there are no cross-shard transactions or cross-shard foreign keys.
+Feeds and counts are eventual. After work drains, a feed equals the specified chronological query over current authority. A new post may be missing while fanout is pending. The author’s own feed includes an owner-primary timeline stream, so self-read does not wait for fanout.
+A block, post deletion, account deletion or unfollow acknowledged before a feed request begins must be reflected in that request. Reads therefore validate current authority after candidate selection. Operations overlapping the read may be observed before or after their commit; B1 does not provide a global snapshot across shards.
+A remote post-existence or block check before a like/comment write does not make that write atomic with a concurrent deletion or block. Internal references can survive that race. Subsequent reads hide prohibited or deleted content. Cleanup is asynchronous; this weaker write-side guarantee is explicit.
+Permission failure
+If an exact authority or block lookup is unavailable, return 503 AUTHORITY_UNAVAILABLE for the request. Never interpret a timeout, stale cache or missing replica response as permission. Short responses caused by the candidate budget are separately labelled and are not a substitute for failed permission checks.
+
+3 Identifiers and routing
+Item
+Rule
+User, post and comment IDs
+Postgres 18 uuidv7() generated on trusted servers. UUIDv7 provides approximate time order, not commit order or a distributed clock. [1]
+Routing locator
+Every post reference carries (author_id, post_id). Every comment reference also carries root_id. Clients never infer an author from a UUID.
+Post timestamp and week
+post_ts = uuid_extract_timestamp(post_id); post_week is its UTC Monday date. Store both and validate equality on writes and imports.
+User bucket
+The first byte of SHA-256 over the 16 binary UUID bytes; 0–255. Use pgcrypto digest(uuid_send(id), 'sha256') and get_byte(..., 0).
+Pair bucket
+The first hash byte of UUID bytes min(user_a,user_b) concatenated with max(user_a,user_b). UUID comparison uses its unsigned binary order.
+Thread bucket
+The first hash byte of root_id bytes. The root comment ID is also its root_id.
+Physical owner
+ownership(namespace, bucket) returns shard_id and epoch. Initial mapping is bucket mod 4; clients use the table, not a hard-coded modulo.
+
+Namespaces are USER, PAIR and THREAD. Each has 256 logical buckets mapped independently. A user’s posts, follows, likes, feed and idempotency rows route by USER. Blocks route by PAIR. A whole comment thread routes by THREAD. Keep the namespace in every routing key and event. The PAIR hash uses exactly 32 bytes with no text separators; UUID text formatting never affects routing.
+UUID collisions are treated as exceptional insert conflicts; regenerate IDs before a first successful mutation. A persisted post ID is globally unique by the generator contract, with its owner enforcing uniqueness locally. IDs are never reused. Descending post_id is the product ordering, including when two timestamps are equal.
+Fencing and ownership
+Routers cache the ownership map, initially for 30 seconds. Every authoritative read RPC and mutation includes the expected epoch. The database checks its local bucket_fences row before serving or changing data; stale epochs return MOVED with a current route hint. A retry refreshes control metadata and retains the original idempotency key.
+The local database fence is authoritative for whether a node may serve authority or write. Retired owners cannot serve stale permission or body reads. A control-table update alone is insufficient. Ownership is fixed during standard benchmark runs. Section 24 specifies a paused, fenced move; online resharding is outside B1.
+
+4 Deployment and execution model
+Component
+Single Mac implementation
+Four data shards
+shard0 through shard3 are separate Postgres 18 containers with separate named data and WAL-archive volumes. Their logical protocols are unchanged.
+Control database
+control is a fifth Postgres container holding handles, ownership and maintenance state. It shares the same physical failure domain.
+API and workers
+One api container; worker0 through worker3 each run capture, relay and job loops for their shard. A shared pooler container has separate pools for all five databases.
+Test and administration
+bench and admin are one-shot container services for fixture generation, migrations, tests, the oracle and reports. Run them sequentially under a shared resource budget.
+Telemetry and media
+metrics collects SQL and application metrics into a results volume. Each image exports its own cgroup counters on an internal endpoint; no Docker socket is needed. media serves deterministic static fixtures; no real CDN or cloud object store is needed.
+Networking
+One Compose bridge network and service DNS. Publish only API TLS on 127.0.0.1:8443. Database and worker ports stay internal; diagnostics use container commands.
+
+Database execution is unchanged
+All authority, feed partitions, counters, outboxes, journals, inboxes and jobs remain WAL logged. SQL/PLpgSQL performs mutations and set-based fanout; Rust handles routing, transport and merge orchestration. No host-resident process implements a required part of the system.
+Pin Postgres 18 patch and per-architecture image digests, the application image, PgBouncer, Docker Desktop, Compose and the VM backend. Use pgoutput, pgcrypto and ltree. The postgres image must be configured for wal_level=logical, max_replication_slots=2 and max_wal_senders=4 on each data shard; the extra sender headroom supports backup. Enable archive_mode on all five databases.
+Static hybrid policy
+In the default laptop fixture, authors with at least 10,000 seeded followers are PULL; the rest are PUSH. The smoke fixture uses a threshold of 1,000 so it also exercises hubs. Freeze the chosen threshold and per-author modes for each dataset epoch. New users are PUSH. Compare implementation variants within one fixture/profile, never by silently changing this threshold.
+A PUSH post is materialised into local followers’ feeds; PULL timelines are queried at read time. The viewer’s own timeline is always merged. Mode changes still require a fenced rebuild. Section 4A fixes the container budgets and section 4B defines the required Compose workflow.
+
+4A Container resources and persistent volumes
+Service group
+Count
+CPU cap each
+Memory cap each
+shard0–shard3
+4
+0.75 CPU
+1 GiB
+control
+1
+0.20 CPU
+256 MiB
+pooler
+1
+0.15 CPU
+128 MiB
+api
+1
+0.60 CPU
+512 MiB
+worker0–worker3
+4
+0.20 CPU
+256 MiB
+metrics
+1
+0.15 CPU
+256 MiB
+media
+1
+0.05 CPU
+64 MiB
+bench or admin
+1 at a time
+0.60 CPU
+1 GiB
+backup utility
+1 on demand
+0.05 CPU
+128 MiB
+
+The caps total 5.6 CPUs and about 7.31 GiB including the active benchmark and backup utility. The 6-CPU, 10-GiB Docker VM retains headroom for the kernel and other VM overhead. Caps are limits, not reservations or proof that every workload fits. Set Compose cpus, mem_limit and per-database shm_size=256m; confirm effective cgroup limits from inside the containers. An OOM or throttled load generator invalidates a capacity conclusion. [9,10]
+Storage and configuration
+Use five separate named PGDATA volumes, five archive volumes, plus backups and results volumes. For the official Postgres 18 layout, mount each data volume at /var/lib/postgresql and set PGDATA=/var/lib/postgresql/18/docker. Never place database files on a macOS bind mount or tmpfs. Source and configuration can be copied into images; the sole writable host bind mount is an optional final report export directory. [12]
+Set the Docker virtual-disk maximum to at least 80 GiB and monitor actual host free space. The default fixture plus indexes and derived feeds has a provisional 10-GiB seed budget; record the actual size and abort if exceeded. Budget another 10 GiB for runtime WAL, journals and churn, 10 GiB for local backup/restore work, and retain free-space headroom. These are safety budgets, not measured storage estimates.
+Containerised admin generates local credentials and a development CA into a secrets volume before startup. The API certificate covers localhost and the api service DNS name; bench trusts it explicitly. Never disable certificate verification for a benchmark. The service network and synthetic auth tokens are local demonstration boundaries, not a production identity system. No application container receives the Docker socket.
+
+4B Compose lifecycle and local runbook
+The implementation must supply compose.yaml with project name social-poc, pinned image references, Dockerfiles, local configuration and the container entrypoints below. These commands are the required interface for the future implementation; this design document does not claim the images or command handlers already exist.
+docker compose builddocker compose run --rm --no-deps admin init-localdocker compose up -d control shard0 shard1 shard2 shard3docker compose run --rm --no-deps admin migratedocker compose run --rm --no-deps admin seed --fixture laptopdocker compose up -d pooler api worker0 worker1 worker2 worker3 metrics mediadocker compose run --rm --no-deps admin verify-readydocker compose run --rm --no-deps bench run --profile laptopdocker compose run --rm --no-deps admin verify --draindocker compose run --rm --no-deps admin export --output /exports
+admin waits for each database to pass pg_isready and a schema query. Seed requires API admission fenced and worker loops stopped. Use healthchecks and service_healthy dependencies, but also application retries: a running container alone is not readiness. Initial API readiness requires current ownership/configuration, schemas and worker identity handshakes. Later worker lag is reported as degraded without blocking unaffected API operations; liveness must not restart a healthy process solely because another shard is unavailable. [11]
+Restart and fault demonstration
+A normal docker compose stop followed by start preserves named volumes, journals and identities. docker compose down also preserves named volumes unless volume removal is explicitly requested. The destructive reset interface must require an explicit reset flag and identify the project volumes; never put volume deletion in a routine start or benchmark script.
+docker compose stop worker2# Publish through the API; inspect backlog, then resume replay.docker compose start worker2docker compose kill -s SIGKILL shard2docker compose up -d shard2docker compose run --rm --no-deps admin verify --drain
+Use restart: "no" for repeatable fault experiments so a killed service stays down until explicitly restarted. Inject relay delay, dropped acknowledgements and lease expiry through test-only worker controls with a recorded schedule. Container stoppage and simulated link delay test protocol recovery; they do not reproduce independent machine or data-centre failures.
+Keep the Mac on power and prevent sleep during a run. Record VM allocation/backend, host memory pressure, swap, CPU throttling and other active workloads. Do not run image builds, backups, exhaustive oracle scans or fixture generation during a measured workload. Export reports from the results volume after the run; no host language runtime is required.
+
+5 Accounts and routing schemas
+Table and ownership
+Required fields and constraints
+Indexes
+users · USER(id)
+id; handle text; display_name text; state ACTIVE|DELETED; feed_mode PUSH|PULL; graph_version bigint ≥0; active_followees int ≥0; created_at; deleted_at nullable. Handle is immutable.
+PK (id)
+request_results · mutation owner
+actor_id; operation text; scope_key text; request_key uuid; owner_namespace; owner_bucket; request_hash bytea; response jsonb; created_at. Response is written before commit.
+PK (actor_id, operation, scope_key, request_key)
+bucket_fences · every data shard
+namespace; bucket smallint 0..255; epoch bigint; state ACTIVE|FROZEN|RETIRED. One local row per owned or retired bucket.
+PK (namespace, bucket)
+ownership · control
+namespace; bucket; shard_id smallint 0..3; epoch; state ACTIVE|MOVING; target_shard nullable.
+PK (namespace, bucket)
+handles · control
+handle text; user_id; registration_key uuid; request_hash; state RESERVED|ACTIVE; response jsonb nullable; created_at. Reserved handles are not reused automatically.
+PK (handle); UQ (user_id); UQ (registration_key)
+maintenance_runs · control
+run_id uuid; kind; state; parameters jsonb; checkpoints jsonb; started_at; finished_at nullable.
+PK (run_id)
+dataset_config · control
+singleton bool CHECK true; dataset_epoch uuid; policy_threshold int; hash_version int; configuration jsonb.
+PK (singleton)
+
+Account creation is a durable three-step workflow
+Reserve the normalised handle, generated user ID and registration request key in one control transaction. Then create users on the USER owner with an idempotent owner call. Finally mark the handle ACTIVE and persist the complete response. A reconciler retries RESERVED records. Clients receive success only after activation; lookup hides RESERVED entries.
+The same registration key with a different digest returns 409 IDEMPOTENCY_CONFLICT. A crash never frees a reservation speculatively: the reconciler checks the owner first. B1 keeps deleted handles reserved and does not support rename. This avoids an unimplemented distributed uniqueness protocol.
+Validation: handle is lowercase ASCII [a-z0-9_]{3,32}; display_name is at most 80 Unicode code points; IDs supplied as actor identity come only from the authentication layer. Deleted accounts remain tombstones and cannot mutate data.
+
+6 Graph and post schemas and indexes
+Table
+Required fields and constraints
+Indexes
+follows · USER(follower_id)
+follower_id; followee_id; active bool; edge_version ≥1; updated_at. CHECK follower_id ≠ followee_id. Retain inactive rows and monotonic versions.
+PK (follower_id, followee_id); reverse (followee_id, follower_id) INCLUDE (active, edge_version)
+posts · USER(author_id)
+author_id; post_id; post_ts; post_week date; body text; media_key text nullable; state LIVE|DELETED; entity_version ≥1; deleted_at nullable. At most 2,048 UTF-8 body bytes and 512 media-key bytes. Body is immutable while LIVE; deletion clears body/media.
+PK (author_id, post_id)
+local_like_parts · USER(source_bucket)
+source_bucket smallint; post_author_id; post_id; n bigint ≥0; version bigint ≥1. Contains the total active likes from that logical user bucket.
+PK (source_bucket, post_author_id, post_id)
+
+Why both follow indexes exist
+The primary key answers “Who does viewer V follow?” and exact membership checks on V’s shard. The reverse index answers “Which users on this shard follow author A?” with a contiguous author-prefix scan. It is a local index over local followers, not a globally sharded follower list.
+For example, author A publishes post P42. Each shard receives the compact event (A, P42). Shard 2 scans reverse follows where followee_id=A and writes feed rows only for matching local follower IDs. Publishing changes posts and later feeds; it does not change the follows indexes. Only follow/unfollow changes graph rows and their index entries.
+The reverse index deliberately includes inactive rows. Workers filter active and paginate by the last examined follower ID so inactive stretches cannot stall progress. INCLUDE may enable index-only scans, but recent churn can require heap visibility checks; B1 must measure heap fetches rather than assume zero. [3]
+Post access paths
+The post primary key supports owner lookup and backward range scans for one author. It also supplies the PULL and self-feed streams; no second author/time index is needed. Posts are not time-partitioned in B1 because author timelines retain all history. The home feed alone applies the seven-day cutoff.
+Follower and followee rows can live on different servers. No remote foreign key is declared. API validation checks account existence before creating a new active edge; final reads still validate current account state.
+
+7 Interaction schemas and indexes
+Table and ownership
+Required fields and constraints
+Indexes
+likes · USER(user_id)
+user_id; post_author_id; post_id; active bool; edge_version ≥1; updated_at. Retain inactive membership tombstones.
+PK (user_id, post_author_id, post_id)
+like_parts · USER(post_author_id)
+post_author_id; post_id; source_bucket smallint; n ≥0; owner_epoch; version. Derived mirror of local_like_parts.
+PK (post_author_id, post_id, source_bucket)
+blocks · PAIR(lo, hi)
+lo_id; hi_id; lo_blocks_hi bool; hi_blocks_lo bool; version ≥1; updated_at. CHECK lo_id < hi_id. Missing row means neither direction is blocked.
+PK (lo_id, hi_id)
+comments · THREAD(root_id)
+root_id; comment_id; post_author_id; post_id; author_id; parent_id nullable; path ltree; depth smallint 0..63; body text ≤2,048 bytes; state LIVE|DELETED; entity_version; created_at. Root has comment_id=root_id, parent NULL, depth=0.
+PK (root_id, comment_id); GiST (path); partial roots (post_author_id, post_id, comment_id) WHERE parent_id IS NULL
+
+Every comment in a thread uses the root’s post locator. A same-table foreign key (root_id, parent_id) references (root_id, comment_id); root rows have a NULL parent. Parent and root must exist on the same shard. Validate path and depth inside the insertion function, not from client input.
+An ltree label is “c” followed by the 32 hexadecimal UUID digits. A child path appends its own label to the parent’s path. Paths are immutable. GiST supports ancestor/descendant predicates; a subtree query may still sort returned paths. B1 does not claim that the GiST index itself is an ordered range scan. [7]
+Exact blocking without a replicated negative cache
+Both directions share one canonical pair row and one owner. A block transaction locks that row, changes only the actor’s direction and increments version. A read allows the pair only when both flags are false. Concurrent opposite-direction updates cannot overwrite each other. Reject self-blocks; a viewer’s self-pair requires no block lookup.
+B1 has no “list all blockers” endpoint, so it needs no second block index. It also has no “list all likers” endpoint, so it needs no post-first index on likes. Additional product queries require an explicit schema and benchmark change.
+Counter layout follows logical ownership
+There are at most 256 like_parts rows per post, one per stable USER bucket. Physical shard IDs are not counter components. Moving a bucket transfers its contribution instead of creating a second contribution. Zero contributions remain as versioned rows so an old positive event cannot resurrect a count.
+
+8 Feed representation and physical indexes
+Each data shard has one active feed generation. A generation is a separate partitioned table named feed_g_<generation>. Partition by UTC post_week. Its local users are the viewers. Store post references and follow versions; bodies stay on author owners.
+CREATE TABLE feed_g_1 (    post_week date NOT NULL,    viewer_id uuid NOT NULL,    post_id uuid NOT NULL,    author_id uuid NOT NULL,    follow_version bigint NOT NULL CHECK (follow_version > 0),    post_ts timestamptz NOT NULL,    PRIMARY KEY (post_week, viewer_id, post_id)      INCLUDE (author_id, follow_version, post_ts)) PARTITION BY RANGE (post_week);-- Create weekly children in advance; no default partition.-- Each child has exactly its inherited unique B-tree.
+The partition key must appear in the partitioned primary key. Within each weekly child, post_week is constant, so viewer_id followed by post_id gives the desired per-viewer timeline scan. Query with explicit week predicates for pruning, viewer equality and an ID bound. The B-tree can scan backward; a duplicate DESC index is unnecessary. [2]
+Access path
+Purpose
+PK per weekly partition
+Idempotent insert of (viewer, post), ordered feed retrieval and covering candidate fields.
+No author-first feed index
+Unfollow, block and deletion are enforced at read time; B1 does not delete matching feed rows synchronously.
+feed_state singleton PK
+Fields: singleton CHECK true, active_generation bigint, dataset_epoch uuid, changed_at. Read once per feed request.
+No self-feed materialisation
+Self-posts are merged from the author timeline. There is no synthetic self-follow version.
+
+Retention and deduplication
+The logical home window is exactly seven days at the first page’s window_start, not “the retained partitions.” Keep any partition that intersects that window or the five-minute cursor grace. Create the current and next two weeks before enabling writes. Drop whole expired partitions under maintenance locking; do not issue mass row deletes.
+A repeated delivery inserts nothing. If refollow produced a newer edge version for the same (viewer, post), update follow_version only when the incoming value is larger. An older job must never replace a newer version. All entries for one post use the same validated post_week, making partition-local uniqueness sufficient for protocol retries.
+
+9 Source event and journal schemas
+Table on each source shard
+Required fields
+Indexes
+outbox
+event_id uuid; schema_version smallint; kind text; namespace; bucket; owner_epoch; entity_key jsonb; entity_version bigint; payload jsonb; created_at. Insert-only during normal processing.
+PK (event_id); (created_at, event_id) for retention
+capture_state
+singleton CHECK true; source_incarnation uuid; next_offset bigint ≥1; captured_end_lsn pg_lsn; updated_at. Offset allocation locks this row.
+PK (singleton)
+journal_tx
+commit_lsn pg_lsn; end_lsn pg_lsn; first_offset; last_offset; committed_at. One row per captured transaction containing published inserts.
+PK (commit_lsn); (committed_at, commit_lsn)
+journal_events
+offset bigint ≥1; event_id; commit_lsn; ordinal int; schema_version; kind; namespace; bucket; owner_epoch; entity_version; entity_key jsonb; payload jsonb; committed_at.
+PK (offset); UQ (event_id)
+relay_state
+destination smallint; source_incarnation; received_through bigint ≥0; updated_at. One row per destination.
+PK (destination)
+source_identity
+singleton CHECK true; source_id smallint; incarnation uuid; created_at. Immutable until an explicit rebootstrap.
+PK (singleton)
+
+A source is a physical Postgres database incarnation, not a logical user bucket. Ordinary restarts preserve its incarnation. A restore that cannot preserve journal and consumer history requires a new incarnation and coordinated rebootstrap. Offsets are contiguous only within one incarnation.
+Event envelope and kinds
+Envelope fields above are mandatory. PostCreated carries author_id, post_id, post_ts, post_week and static mode; PostDeleted carries the post locator and new entity_version. FollowSet carries follower_id, followee_id, active and edge_version. LikeSet carries the membership identity/version and absolute bucket contribution n/version. CounterSnapshot carries an absolute bucket contribution during maintenance. BlockSet carries the canonical pair flags/version. UserChanged and CommentChanged carry identity, state and version. Heartbeat has no entity effect.
+A single user mutation creates at most one envelope, including its full resulting state or contribution. Enforce a 64 KiB encoded event limit. The publication includes only outbox INSERTs, never journals or derived tables, so capture does not recursively capture itself. B1 has no implicit total order across the four source streams.
+
+10 Destination work and index inventory
+Table on each destination
+Required fields
+Indexes
+receive_state
+source_id; incarnation; received_through; feed_applied_through; counter_applied_through; last_commit_at; updated_at.
+PK (source_id, incarnation)
+inbox_events
+source_id; incarnation; offset; event_id; envelope jsonb; feed_done bool; counter_done bool; received_at. Completed rows retained for the replay horizon.
+PK (source_id, incarnation, offset); partial (source_id, incarnation, offset) WHERE NOT feed_done
+jobs
+source_id; incarnation; offset; kind FANOUT|BACKFILL; status READY|LEASED|DONE|DEAD; available_at; attempts; lease_token uuid nullable; lease_until nullable; cursor jsonb; payload jsonb; last_error nullable; updated_at.
+PK (source_id, incarnation, offset, kind); ready (available_at, source_id, offset) WHERE status='READY'; expiry (lease_until) WHERE status='LEASED'
+consumer_health
+consumer_name text; last_success_at; last_error nullable; details jsonb. Diagnostics only, never a correctness frontier.
+PK (consumer_name)
+
+Index completeness
+Sections 5–10 are the complete persistent table and index inventory. Temporary tables or in-memory maps may serve one batch but must not become hidden durable authorities. Every additional persistent index, cache or materialisation must be listed in the implementation manifest and measured; it changes B1’s physical design.
+The largest write-amplifying structures are the feed PKs, the two follows indexes, the outbox/journal/inbox indexes and job-state indexes. A single post does not update either follows index. It writes one author post row and outbox envelope, then one feed row for each eligible PUSH follower after local enumeration.
+Durable progress has three meanings
+Capture means a source commit has been copied into its durable journal. Receipt means a destination has committed the event and its work description. Applied means every earlier relevant event has finished its effect for that consumer. Transport acknowledgements advance receipt only; a million-recipient fanout may remain unfinished after its event was received.
+Feed progress advances to the first unfinished inbox offset minus one, or received_through when none remains. Later jobs can finish early but cannot move the contiguous applied frontier past an earlier incomplete job. Counter mirrors are applied within receipt transactions, so counter_applied_through equals received_through in B1.
+
+11 Mutation API contract
+All routes use JSON over TLS. Authenticated actor_id is taken from the gateway credential, not a request body. Durable mutations require Idempotency-Key: UUID, except registration which uses a registration key. The stateless comment-intent endpoint is exempt. The maximum body is 16 KiB. Reject unknown fields and invalid IDs before any write.
+Endpoint
+Input and success result
+Owner and scope_key
+POST /users
+handle, display_name → 201 user_id, handle
+Control workflow; registration key
+PATCH /me
+display_name → 200 user profile
+USER(actor); profile
+DELETE /me
+{} → 200 deleted=true
+USER(actor); account
+PUT /me/follows/{user}
+active boolean → 200 active, edge_version, graph_version
+USER(actor); follow:<user>
+POST /posts
+body, media_key? → 201 author_id, post_id, post_ts
+USER(actor); create-post
+DELETE /posts/{author}/{post}
+{} → 200 deleted=true, entity_version
+USER(author); post:<post>
+PUT /posts/{author}/{post}/like
+active boolean → 200 active, edge_version
+USER(actor); like:<author>:<post>
+PUT /me/blocks/{user}
+active boolean → 200 direction state, pair version
+PAIR(actor,user); block:<user>
+POST /posts/{author}/{post}/comment-intents
+request_key → 200 root_id, signed token, expires_at
+Stateless API; no durable mutation
+POST /posts/{author}/{post}/comments
+body; token for root, or root_id and parent_id for reply → 201 locator
+THREAD(root); comment-create:<root>
+DELETE /comments/{root}/{comment}
+{} → 200 deleted=true
+THREAD(root); comment:<comment>
+
+Stable root locator before creation
+For a new root, first call the comment-intent endpoint. The API generates a UUIDv7 root_id and signs a token binding actor, post locator, creation request key, root_id and a 24-hour expiry. The token has no database effect. The client saves it before submitting the durable creation request and resends that same token on every retry. Replies already have a stable root_id and need no intent.
+A lost intent response can be replaced because no comment has been attempted. After a creation attempt, the token is the stable routing and idempotency scope; creating another intent would be a distinct operation. Expiry rejects a first creation after 24 hours, but the original committed result remains retrievable. Token verification never substitutes for current account, post and block checks.
+
+12 Read API and error contract
+Endpoint
+Response and pagination
+GET /users/{id} or /handles/{handle}
+Active profile; deleted or reserved records appear as 404. Handle lookup uses control, profile hydration uses USER owner.
+GET /me/follows
+Active followees and graph_version; 100 per page; keyset cursor by followee_id. Graph change resets the cursor.
+GET /feed?limit=50&cursor=…
+items; next_cursor nullable; partial boolean; window_start; upper_id; graph_version; feed_generation; four source freshness markers.
+GET /users/{author}/posts
+Live author posts; keyset post_id; includes current permission/account checks. May read history older than seven days.
+GET /posts/{author}/{post}
+Visible post body, exact viewer like membership and eventual like_count with counter freshness vector.
+GET /posts/{author}/{post}/comments
+Root comments from all four THREAD owners; merge by descending root_id; 50 per page; live visibility checks.
+GET /comments/{root}/subtree?parent=…
+Thread descendants ordered by path; cursor is last path, 100 rows per page, maximum 10,000 examined rows per request; tombstone placeholders preserve structure.
+GET /me/requests/{operation}/{scope}/{key}
+Previously committed response from the same mutation owner; 404 if no committed result. Used after uncertain timeouts.
+
+Response representation
+A feed item contains author_id, post_id, post_ts, author handle/display_name, body, media_key, viewer_liked and like_count. Counts come from author-owner like_parts; viewer_liked comes from the viewer’s authoritative likes. Batch both lookups. Feed freshness reports incarnation, received_through, feed_applied_through and heartbeat-based age for each source; it is not a global commit timestamp.
+Status and code
+Meaning
+400 INVALID_ARGUMENT
+Validation failure, missing token, malformed cursor or unsupported schema.
+401 UNAUTHENTICATED; 403 FORBIDDEN
+Missing identity or ownership violation. Mutations against deleted/blocked targets use 404 NOT_VISIBLE to avoid disclosing hidden content.
+404 NOT_FOUND or NOT_VISIBLE
+No visible resource. A tombstone is not resurrected by a retry.
+409 IDEMPOTENCY_CONFLICT or CURSOR_RESET
+Changed request body under a committed key; or expired/incompatible traversal state.
+429 OVERLOADED
+Admission cap reached before commit; Retry-After supplied. Retrying preserves the key.
+503 AUTHORITY_UNAVAILABLE; 504 DEADLINE
+A dependency or deadline failed. Mutation commit may be uncertain; retry the same key.
+
+
+13 Mutation transactions and retries
+Idempotency transaction template
+The key is (actor_id, operation, scope_key, request_key) on the operation’s owner. Scope is deliberately resource-specific; no global cross-shard deduplication is claimed. Canonical JSON, excluding transport metadata, is hashed with SHA-256. Validate a previously committed result before re-evaluating a now-deleted target, so a valid retry returns its original outcome.
+BEGIN;-- Check ownership epoch; reserve/lock the scoped request key.-- On a committed hit: compare digest and return saved response.-- Otherwise lock authority rows, validate, and perform mutation.-- Insert exactly one outbox event for an actual state change.-- Store the complete status and response in request_results.COMMIT;  -- respond only after durable commit
+The request-result reservation, mutation, event and final response are one transaction. Concurrent inserts of the same key wait on the unique constraint; the loser reads the committed result. Rollback leaves no reservation. Validation errors before mutation need not be cached. A no-op desired-state request stores its result but emits no state-change event.
+Post and account operations
+Create post locks the actor’s local user row, checks ACTIVE and ownership, generates UUIDv7 and timestamps, inserts posts, then inserts PostCreated and the response. Delete post locks its post row, checks author identity, changes LIVE to DELETED, clears payload, increments entity_version and emits PostDeleted. Repeated deletion is a successful no-op. No synchronous feed cleanup occurs.
+Account deletion locks the user row and tombstones the account. It does not atomically delete graph edges, posts or comments on other owners. Every content read checks current author state; every new actor mutation checks current actor state. Remote-owner mutations can overlap deletion, but no later read may expose deleted-account content.
+Lock order and isolation
+Use READ COMMITTED with explicit row locks. Within an owner: fence check, request key, acting user when local, primary entity, then local counter contribution. Lock multiple IDs in ascending binary order. Never hold a database transaction open while performing a remote RPC. Remote prechecks happen first; their race semantics are those in section 2.
+SQLSTATE 40001 or 40P01 is retried at most three times with jitter using the same key. An uncertain commit is resolved by rereading request_results on the owner, not by synthesising a new operation ID. Retain deduplication results throughout the dataset lifetime in B1.
+
+14 Indexed local fanout
+Every PostCreated event is delivered to every data shard. If mode is PULL, mark feed work complete immediately. If mode is PUSH, create one FANOUT job on that shard. The job cursor is the last examined follower UUID, initially absent. No central service fetches the global follower list.
+-- On a destination shard, inside the guarded job transaction:SELECT follower_id, active, edge_versionFROM followsWHERE followee_id = :author_id  AND (:last IS NULL OR follower_id > :last)ORDER BY follower_idLIMIT 256;-- From these examined rows, keep active=true.-- INSERT SELECT into the target week in follower_id order.-- On conflict, update follow_version only if incoming is newer.-- Advance the job cursor to the last EXAMINED follower ID.-- Commit feed inserts and cursor advancement together.
+Use a separate first-page statement rather than an OR parameter if necessary to preserve the indexed range plan; the implementation plan must show author-prefix access. The row batch is selected once into a CTE or temporary result and reused for inserts and cursor advancement. If fewer than 256 rows were examined, the job is complete. A full final batch may require one empty terminal scan.
+P42 as a concrete example
+Suppose shard 2 owns viewers V7 and V91 who follow A, while V50 follows someone else. Its reverse index contains adjacent entries (A,V7) and (A,V91). When (A,P42) arrives, the worker inserts (V7,P42) and (V91,P42) into the feed. It neither scans V50’s follow list nor queries A’s home shard for recipients. Other shards repeat the same local lookup.
+Cost and trade-offs
+Each shard pays an index seek plus a scan of its local author edge range, including tombstones. Total recipient work is proportional to examined edges and active PUSH recipients, not total users. Insert order improves locality within a batch, but does not make scattered B-tree writes sequential or eliminate read-before-write costs.
+The baseline sends four event copies regardless of degree. It maintains no “which shards contain followers” directory. Heavy authors avoid feed-row fanout through frozen PULL mode. They still incur event transport and read-time candidate retrieval.
+
+15 Follow changes and backfill coverage
+Follow transaction
+After remote account and block prechecks, lock the follower’s users row and the follows row on its USER owner. For an actual transition, increment edge_version, set active, adjust active_followees and increment graph_version. Reject activation beyond 5,000 followees. Emit FollowSet with the resulting edge state in the same transaction. Repeating the desired state is a no-op.
+An active FollowSet creates a BACKFILL job only on the follower owner and only for a PUSH author. Backfill scans that author’s live posts within the current seven-day window, newest first, using (author_id, post_id). It fixes an upper ID on its first query and pages downward in batches of 256. The job stores upper_id and last_examined_id durably.
+The remote author read happens outside the insertion transaction. On apply, lock the local job, verify its lease and recheck that the follow is still active at exactly the event’s edge_version. If not, complete this obsolete backfill without inserting. Otherwise insert references using that version, advance its cursor and commit. PULL follows need no materialisation.
+Races have explicit coverage
+Race
+Why it remains correct
+New follow before local post enumeration
+Fanout sees the active row; a concurrent backfill can duplicate the candidate, which the feed PK absorbs.
+New follow behind a fanout cursor
+Backfill reads already committed recent posts, including the post whose local fanout missed the inserted edge.
+Post commits after backfill passed its ID
+Its outbox cannot be captured before commit. Subsequent local fanout sees the already committed follow and delivers it.
+Unfollow while fanout runs
+Old candidates may still be written. The read checks current active membership and rejects them.
+Unfollow then refollow
+A new edge_version makes old candidates ineligible. New backfill restores historical coverage; conditional upsert prevents version regression.
+Follow to a PULL author
+The next request’s current follow set adds the author timeline immediately; the cursor resets because graph_version changed.
+
+Unfollow does not synchronously delete feed rows. It invalidates previous graph-version cursors and takes effect through the authoritative membership check. After unblock, retained candidates can become visible again; if an earlier page already passed them, a refresh is required. B1 does not promise a frozen browsing snapshot.
+
+16 Capturing committed changes
+Ordered source journal
+Create one logical replication slot and one outbox-only publication on each data shard. A dedicated capture connection uses pgoutput protocol version 1 with streaming disabled. Decode transactions, collect published outbox INSERTs and append only after COMMIT. Handle Relation/type messages and schema-version validation. Never treat row arrival before COMMIT as a durable application event. [4,5]
+One capture worker owns the source through a session advisory lock on a dedicated connection. Do not use transaction-pooled connections for replication or this lock. Bound ordinary mutation transactions to one event and 64 KiB of payload so pre-commit buffering remains small. Schema migrations pause capture and writers at a documented barrier.
+For each decoded COMMIT with published outbox inserts:  BEGIN journal transaction  lock capture_state  if journal_tx already contains commit_lsn: verify identity; skip  otherwise allocate contiguous offsets from next_offset  insert journal_events in transaction message order  insert journal_tx(commit_lsn, end_lsn, offset range)  update next_offset and captured_end_lsn  COMMIT journal transaction  acknowledge durable end_lsn to the replication slot
+Offsets are allocated by the transactional capture_state counter, not by a sequence assigned inside the original write transaction. A pre-commit sequence would create holes and could misrepresent commit order. Use the COMMIT message’s end LSN for safe feedback after the journal commit; store its commit LSN as the transaction identity. [4]
+Crash cases
+If capture crashes before journal commit, replay appends the transaction. If it crashes after journal commit but before feedback, replay detects the existing commit_lsn and event IDs and returns the same offsets. Feedback is never advanced past unjournaled published changes. PostgreSQL may resend recent changes after a crash, so this deduplication is required. [5]
+Insert one Heartbeat outbox event per source per second. Its committed time lets monitors distinguish an idle source from a stuck source. Heartbeats advance through the same capture and destination paths; wall-clock age is telemetry, not an ordering mechanism.
+
+17 Transport leases and applied frontiers
+Sixteen ordered lanes
+Each of four source journals is relayed to all four destinations, including itself. A lane sends up to 128 events or 1 MiB per batch, flushing after 20 ms. Preserve complete source transactions; never split one across receipt transactions. B1 broadcasts every envelope; a destination marks irrelevant events as complete no-ops. This deliberately simple baseline makes transport cost visible.
+Receive under a lock on receive_state. The next batch must begin at received_through+1; an entirely duplicate prefix is acknowledged without reapplying it. For an overlapping batch, discard the duplicate prefix and require the remainder to be contiguous. Reject gaps with EXPECTED_OFFSET. Validate incarnation and schema before writing. Commit inbox rows, job creation, counter mirrors and receipt progress atomically, then acknowledge.
+Lease protocol
+A worker claims READY jobs using FOR UPDATE SKIP LOCKED in a short transaction, assigns a random lease_token, sets LEASED and a 30-second lease. SKIP LOCKED is used only for queue claims, never for authoritative reads. [6] One fanout and one backfill worker per shard are the starting configuration.
+Every batch apply locks the job and verifies its status, token and unexpired lease. It changes feed rows and cursor in the same transaction and renews the lease. On final completion it also marks inbox feed_done. The reaper requeues expired leases, clearing the token; a stale worker cannot commit an update after losing its token. Network reads happen before the guarded apply transaction.
+Retries use exponential delay from 100 ms to 30 seconds with ±20% jitter. After ten failed attempts, set DEAD, retain the event and alert. DEAD blocks the feed frontier until repaired and retried. Never call a failed job complete to improve a lag metric. SQL serialization/deadlock retries inside one attempt do not consume ten separate job attempts.
+Frontier update
+After receipt or completion, lock receive_state and find the minimum unfinished feed offset in that incarnation. Advance feed_applied_through only to min_pending−1, or received_through if there is no pending row. Concurrent completions serialize on that state row. Retention may remove only rows at or below the relevant applied frontier and outside the retention horizon.
+Receipt and execution remain decoupled: a large fanout cannot prevent later events from being received or other jobs from running, but it can hold back the conservative contiguous feed frontier. Report both per-job age and the frontier so this head-of-line effect is visible.
+
+18 Feed read algorithm
+A request runs at the viewer owner for local candidate retrieval, while the API coordinates remote author and permission batches. All authoritative reads use primaries. There is no persistent post-body cache or replica routing in B1.
+Step
+Algorithm
+1 Establish traversal
+Validate cursor or start a session. On the viewer primary, read users state, graph_version and all active follows in one short REPEATABLE READ transaction. Read active feed generation. Close the transaction before network calls.
+2 Open candidate streams
+One local materialised-feed stream; one timeline stream per followed PULL author; one self timeline. Apply the fixed window and upper/lower ID bounds to all streams.
+3 Batch remote seeks
+Group PULL authors by owner; use indexed per-author LATERAL scans. Initial fetch is 32 candidates per author. Refill an exhausted stream when its next item is needed.
+4 Merge and deduplicate
+A max-heap selects the largest next post_id. Deduplicate across streams and retained partitions. Read-time ordering is the same for every source.
+5 Validate and hydrate
+For the next candidate batch, require current follow membership/version for pushed entries; batch block pairs by PAIR owner; fetch post bodies and current author states from USER owners. Fetch viewer membership and count sums.
+6 Refill or finish
+Discard ineligible candidates and continue until limit items, true exhaustion, 2,000 examined candidates or the request deadline. Build the next cursor from the last logically consumed candidate.
+
+SELECT f.author_id, p.post_id, p.post_tsFROM unnest(:pull_author_ids::uuid[]) AS f(author_id)CROSS JOIN LATERAL (  SELECT post_id, post_ts FROM posts  WHERE author_id = f.author_id AND state = 'LIVE'    AND post_id < :bound AND post_ts >= :window_start  ORDER BY post_id DESC LIMIT 32) p;
+For refills, supply each author’s own next bound, not a single global bound unless all earlier rows for that author were consumed. “32 per author” is a transfer chunk, not a top-N approximation: refilling is necessary for exact quiescent results. Every stream must supply a head or prove exhaustion before ordered output is possible; a timed-out PULL author cannot simply be omitted. Many followed hubs still cause many indexed seeks; measure this known weakness.
+Hydration may prefetch candidates beyond the returned page. Do not advance the cursor past prefetched but unconsumed candidates. Cursor position follows merge consumption, not a storage fetch cursor. Queries and permission RPCs are batched to avoid one network round trip per item.
+
+19 Pagination visibility and response budgets
+Cursor contents
+A cursor is a versioned, authenticated token containing viewer_id, dataset_epoch, graph_version, feed_generation, window_start, upper_id, last_consumed_id and expires_at. Sign with HMAC-SHA-256; rotate keys with a five-minute overlap. Validate all fields server-side. Cursors expire after five minutes and cannot be used by another viewer.
+At the first request, fix window_start = server time minus seven days and upper_id to the maximum UUID value for the request’s current millisecond. The query uses post_id ≤ upper_id and post_ts ≥ window_start. Later pages use post_id < last_consumed_id. If no candidate has yet been consumed, last_consumed_id is NULL and the original upper bound remains in force. Server clock skew and UUID ordering do not imply commit ordering. A newly committed or late-delivered item above a passed bound can require refresh.
+A changed graph_version, dataset_epoch or feed_generation returns CURSOR_RESET. Recheck blocks, tombstones and author state on every page. An empty terminal page has next_cursor=null. If candidate/time budget ends before true exhaustion, return partial=true with a continuation cursor, including when no item qualified; never claim the feed is exhausted.
+Read-time eligibility predicate
+visible(viewer, candidate) requires:  viewer and author are ACTIVE  post is LIVE on the author primary  neither direction of the exact block pair is active  post is inside the cursor's time and ID window  and one of:    author = viewer    current follow is active and author mode = PULL    current follow is active and edge_version = candidate.follow_version
+The follows snapshot is taken after request start. A mutation acknowledged before that start is therefore included. Block and post checks are issued later against their current primaries. There is no atomic snapshot tying them together; overlapping changes can affect successive pages. No stale negative cuckoo/Bloom filter is used as permission authority.
+Deadlines and partial results
+API deadline is 500 ms for feed reads. Individual storage/RPC calls receive a remaining deadline; stop candidate discovery with enough time to complete required checks and serialise a response. If required checks cannot finish, return 503/504, not partially unchecked content. A successful short page under the candidate budget is marked partial. The benchmark reports partials separately from full successful pages.
+The SQL statement budget starts at 250 ms for read statements. Cursor signing secrets, raw credentials and private request bodies are excluded from logs. Clients have no SQL access; only the API’s authenticated role invokes mutation functions.
+
+20 Likes counters and comment execution
+Like membership and bucket contributions
+A set-like operation first validates the post and block pair remotely. On the liker’s USER owner, lock the request result and membership row. On an actual state transition, set active, increment edge_version, then lock local_like_parts for (bucket(liker), author, post). Add +1 or −1, increment its version and emit LikeSet carrying its absolute n and version. Commit all rows together. Repeated active=true cannot increment twice.
+When the event reaches the post owner, upsert like_parts only if the incoming (owner_epoch, version) is lexicographically newer than the stored pair. The same or older value is a no-op. A source epoch is accepted only after routing/fence validation. The count is SUM(n) over the post’s at most 256 components in one local snapshot. Count reads never sum the inbox or replay deltas.
+This gives idempotent out-of-order application of contributions and exact local membership. It does not give a globally linearizable count. At quiescence, reconstructing bucket contributions from active likes must equal the served count. A hot post can serialize many likes on a bucket contribution row; that is an explicit B1 bottleneck to measure.
+Comment insertion and traversal
+Root creation uses its stable intent locator; the THREAD owner is known before the write. A reply specifies root_id and parent_id. Precheck the post and viewer/author pair, then lock the local parent, validate LIVE author and consistent post locator, check depth <63, generate the reply ID and append its ltree label. Store request result, comment and CommentChanged together.
+Delete comment verifies actor ownership and tombstones its body while preserving path and descendants. Children of a deleted comment remain addressable. A subtree is path <@ parent_path ordered by path; a page cursor is the last consumed path. Roots are found with the partial root index on every THREAD shard, then merged. B1 accepts this four-way root lookup cost.
+Comment responses also check the post’s visibility and each returned comment author’s current account/block status. Hidden or deleted parent comments become structural placeholders without body or identity details; visible descendants may remain. Limits count examined rows, not only visible bodies, and truncated traversal returns partial=true.
+Block effects on stored membership
+Blocking suppresses visibility and new visible interactions; it does not erase existing likes or reduce public aggregate counts. Account deletion likewise leaves stored like membership in aggregate counts; only membership transitions change those counts. An unlike can remove the actor’s existing membership even when the post is now hidden. This exception makes cleanup possible without disclosing content. Unblock simply changes the pair flag; no graph restoration is needed.
+
+21 Lifecycle retention and database maintenance
+State
+B1 retention rule
+Authority and tombstones
+Keep users, posts, graph/like tombstones and comments for the dataset lifetime. No undelete or ID reuse. Permanent erasure workflows are outside this POC.
+Idempotency results
+Keep for dataset lifetime. Do not recycle request keys after an arbitrary TTL.
+Feeds
+Seven-day logical window plus five-minute cursor grace; drop only weekly partitions entirely before the earliest allowed window. Precreate two future weeks.
+Source journals and inboxes
+Target 24 hours, but never prune entries still needed by a registered consumer or active maintenance run. Completed inbox/job rows may be removed only below applied frontiers.
+Outbox
+Delete only captured rows older than 24 hours. Join or batch through journal event identity before pruning. Publication is INSERT-only; pruning creates no application events.
+Journal transactions
+Retain commit identities for at least the journal replay horizon and any unacknowledged slot restart point. Never remove deduplication identity ahead of safe capture feedback.
+Counter zero rows
+Retain versioned zero components and inactive membership rows. Old replay must not resurrect a positive value.
+
+Before enqueue/apply, discard feed work whose post is older than seven days plus the five-minute cursor grace at current server time. Such work cannot affect any valid traversal. This check prevents replay into a dropped old partition; missing current/future partitions are errors, never a reason to skip live work.
+Growth limits and admission
+Set max_slot_wal_keep_size to 1 GiB per source and alert at 512 MiB of retained WAL. The exact budget is frozen in the manifest. A consumer that falls outside retained history is not silently skipped; mark REBOOTSTRAP_REQUIRED, fence normal processing and rebuild from authority. A logical slot is not an unlimited archive. [5]
+Reserve 20% free capacity in the Docker disk and monitor host SSD free space separately. Stop admission if host free space falls below 10 GiB even when the guest filesystem appears healthy. At less than 15% free, reject new authoritative mutations with 429 OVERLOADED while allowing reads and drains; at less than 10%, stop nonessential work and enter operator-controlled recovery. Never acknowledge a mutation whose durable outbox cannot be written. Record admission rejections in benchmark results.
+Vacuum and table health
+Use autovacuum on all tables. Starting per-table settings: scale_factor 0.02 and threshold 1,000 on follows, likes, jobs and counter tables; insert-triggered vacuum on feed partitions to maintain visibility maps. ANALYZE after seeding and large rebuilds. Freeze configuration during timed runs; do not disable autovacuum to improve a short benchmark.
+Outbox/inbox/journal pruning uses bounded transactions of 1,000 rows followed by ordinary vacuum. Prune captured outbox rows before deleting their journal identities. The baseline does not partition these queues. Monitor bloat, dead tuples, index heap fetches, checkpoint pressure and pruning CPU. Dropping feed partitions avoids a row-by-row retention workload, but other queue churn remains visible.
+
+22 Durability security and operating defaults
+Local durability profile D1M
+All five databases use fsync=on, full_page_writes=on, synchronous_commit=on and WAL-logged tables. Success requires a flush through the Linux VM storage stack to a persistent Docker named volume. Test container and Docker VM restart with intact volumes. All copies share one Mac and its disk; B1/M1 claims no independent-host availability, zero-loss laptop failure recovery or replicated durability.
+Each database archives WAL to its own named archive volume. The backup container uses pg_basebackup and stores manifests/base backups in the local backups volume. Run backups before or after timed experiments and test restore into fresh named volumes, then verify authority and rebuild streams as needed. Keep the newest verified base backup and its required WAL; prune only after a newer backup has passed restore verification. Local backups demonstrate restore mechanics, not disaster recovery from loss of the Mac.
+Setting or limit
+M1 starting value
+Data shard memory
+shared_buffers 256 MiB; work_mem 4 MiB; maintenance_work_mem 64 MiB; max_parallel_workers_per_gather=0. A 1-GiB cap includes PostgreSQL process memory and charged page cache.
+Control and pools
+Control: shared_buffers 64 MiB, max_connections 20. Each data shard: max_connections 40; pooler caps 12 API and 12 worker backends per shard, leaving 16 for replication, relay, monitoring and administration.
+Timeouts
+Read statement 250 ms; mutation and worker statement 1 s; idle-in-transaction 5 s; feed API 500 ms. Registration deadline 5 s.
+Workers
+Per shard: 1 fanout, 1 backfill, 1 capture, 4 asynchronous relay lanes and 1 maintenance loop. Fanout and backfill batches contain at most 256 examined rows.
+Planner and telemetry
+Freeze planner settings after local calibration. Collect one-second application and database metrics, cgroup CPU/memory, WAL/I/O and host VM conditions. No assumption of four independent SSDs.
+
+Access and maintenance
+Separate API, worker, replication, migration and evaluator roles; revoke direct API table writes. Mutation functions validate trusted actor identity and fence epoch. Set fixed search_path for SECURITY DEFINER functions. Secrets live in the local secrets volume and never enter logs. Backend ports are unpublished. Authentication uses synthetic local principals, while authorization and block semantics remain real.
+A VM restart can cold-start every shard and their shared cache at once. Record that as a separate restart profile. Unlogged feeds, tmpfs data volumes or fsync=off would change the reference durability contract and are not allowed in M1 performance results.
+
+23 Failure detection and recovery
+Failure point
+Required recovery and observable behaviour
+API dies before commit
+Transaction rolls back. Same-key retry performs the operation once.
+API loses response after commit
+Same-key retry returns stored response and IDs; no second post or counter increment.
+Capture dies before/after journal commit
+Replay by commit identity; acknowledge only durable journal state. No missing or duplicate application events.
+Relay loses receipt acknowledgement
+Resend the same offset range. Destination trims the duplicate prefix and returns its durable frontier.
+Worker dies during batch transaction
+Feed changes and cursor roll back together, or both commit. Expired lease requeues remaining work.
+Worker finishes after lease reassignment
+Token validation fails; stale batch cannot advance cursor or overwrite job state.
+Post owner or block owner unavailable
+Reads requiring that authority fail closed with 503. No cached negative decision permits content.
+Destination unavailable
+Source journal retains required events. Other lanes progress. On recovery resume from durable received_through.
+Poison event or unsupported schema
+Stop the affected lane/job and alert; preserve payload and frontier. Repair decoder/schema then retry.
+Slot invalidated or required journal pruned
+Stop and declare a gap. Quiesce writes, rebuild derived state and establish new stream incarnations; never jump to current LSN.
+Control database unavailable
+Cached active routes can serve existing-user operations while local fences remain valid. Registration, cache misses and maintenance stop.
+Permanent authoritative disk loss
+Restore backup/WAL under a global write fence, assess lost acknowledged commits, then rebuild/rebootstrap streams. Report any loss against D1M. Loss of the Mac can destroy authority and its local backups together.
+
+Restart sequence
+Verify local identity, fence ownership and schema version. Start capture and relay; validate the destination’s expected incarnation and frontier. Requeue expired jobs, then resume API admission. Existing cursors remain valid only if dataset_epoch and feed_generation are unchanged. Restoring inconsistent database points requires a coordinated maintenance recovery, not independent blind worker restarts.
+Operational alarms: capture/receipt heartbeat age >2 s or feed-applied age >5 s, any DEAD job, replication slot growth above budget, disk reserve violation, increasing oldest job age, or repeated authority errors. Lag alarms do not modify semantics or silently switch policies.
+
+24 Rebuilds and controlled bucket movement
+Maintenance rebuild is intentionally offline
+B1 rebuilds derived state under a global mutation fence. Let in-flight writes finish, insert source barriers and drain capture, receipt and all jobs through those barriers. Then pause workers. If a corrupt or irrecoverable derived stream prevents draining, declare rebootstrap mode, abandon the old generation and rebuild from authority; do not claim the abandoned stream completed.
+Create a new feed generation and reconstruct eligible PUSH candidates by joining current active follows with live recent posts at current edge versions. Recompute local_like_parts from active likes and copy absolute components to post-owner like_parts. Preserve tombstones, request results and static mode policy. Use the independent oracle before publishing the result.
+Persist per-shard build checkpoints in maintenance_runs. After verification, update local feed_state pointers while admission is fenced; bump dataset_epoch, invalidate old cursors, establish clean stream barriers/incarnations if required, restart workers and lift the fence. A crash leaves admission fenced until all pointers and stream identities agree. Keep old generations until rollback is no longer needed.
+Bucket move protocol
+Phase
+Action
+1 Plan and fence
+Create a maintenance record with source, destination, namespace and epoch. Globally fence mutations and drain all work as above. Freeze the source bucket locally, including worker writes.
+2 Copy and verify
+For USER, copy users, posts, follows, likes, local_like_parts, post-owner like_parts, request results belonging to those operations and feed rows for viewers in the bucket. PAIR copies blocks and block request results; THREAD copies comments and comment request results. Copy tombstones.
+3 Transfer ownership
+Install destination fence with epoch+1. Mark source RETIRED before any destination admission. Update control ownership; verify that only the destination can accept the new epoch.
+4 Resume
+Refresh routing caches; emit CounterSnapshot for each moved counter component with the new epoch before admitting like mutations. Resume streams/workers and then clients. Old source retains a redirect fence.
+5 Clean up
+After verification and the retained replay horizon, remove old data. Never delete the only copy before destination verification. Record moved bytes and total pause time.
+
+Source journals belong to physical sources and stay there. New mutations use the destination’s stream and new owner epoch. All old work is drained before transfer, which avoids implementing dual writers, live CDC handoff or a distributed cutover transaction. Movement is excluded from the standard timed workload; its downtime is reported separately.
+
+25 Deterministic dataset and seeding
+Property
+Smoke fixture
+Default laptop fixture
+Users
+5,000
+50,000
+Active follow edges
+100,000
+2,500,000
+Posts in seven days
+20,000
+250,000
+Active likes
+40,000
+500,000
+Comments
+2,000
+25,000
+Initial active block pairs
+500
+5,000
+Forced PULL hub
+2,000 followers
+20,000 followers
+PULL threshold
+1,000 followers
+10,000 followers
+Forced PUSH author
+800 followers
+8,000 followers
+RNG and identity
+PCG64 seed 42; pinned generator version and fixture hash
+Same algorithm; independently hashed output manifest
+
+Generate outdegree with a capped lognormal distribution targeting median 12 and mean 20 for smoke, or median 32 and mean 50 for laptop, then deterministically add/remove edges to hit the exact edge count without exceeding 5,000. Sample followees from a Zipf distribution with exponent 1.1, force both the designated PULL hub and PUSH author, and reject self-edges and duplicates. Record the realised degree histogram; the generator’s realised graph, not its nominal distribution, defines the fixture.
+Generate author activity from a separate Zipf(1.05) draw, capped so no author owns more than 5% of posts. Spread timestamps uniformly over the seven-day seed interval with deterministic UUIDv7 random bits. The trusted offline loader alone may import generated seed IDs. Post bodies have fixed 280 UTF-8 bytes in the main fixture; 10% carry an opaque media_key. Comments use 80% roots and 20% replies, with reply depth capped at eight in the main fixture. Like pairs are distinct, sampled from visible posts; likes are attributed to source buckets.
+Seed procedure
+Fence client traffic and stop capture. Bulk load authority, validate constraints, classify modes once from seeded degrees, then materialise feeds and counter components from authority. Build all indexes, vacuum/analyse and verify against the oracle. Create logical slots before admitting any runtime mutation, initialise journals and receipt frontiers at zero, and start heartbeats. Do not replay all historical seed posts as runtime fanout.
+The seed manifest includes row counts, hashes, ID/time range, mode counts, graph histograms, feed rows by shard/week, index sizes, total WAL and disk use. Abort before benchmarking if the fixture exceeds declared storage or cannot complete a correctness check. Do not quietly shrink it.
+The 256-bucket hash gives statistical balance, not a proof of equal load. Record skew in users, edges, feed rows, writes and CPU by physical shard. The forced hub tests PULL; the forced PUSH author tests multiple local fanout batches. If the laptop fixture exceeds the measured storage/memory budget, report the limit and use the labelled smoke fixture; do not silently change the standard fixture.
+
+26 Workload and performance methodology
+Operation
+Laptop offered rate
+Selection
+Home feed first page
+160 requests/s
+80% uniform viewers; 20% degree-weighted viewers
+Home feed continuation
+40 requests/s
+Valid cursors from completed first pages; report reset rate
+Post creation
+2 requests/s
+Activity-weighted authors; retains 100:1 feed-read/post ratio
+Set like
+50 requests/s
+80% activate, 20% deactivate existing membership; 20% target hottest 100 posts
+Follow state change
+2 requests/s
+Equal successful activations and deactivations where possible
+Set block
+0.5 requests/s
+Equal block and unblock over predetermined pairs
+Create comment
+2 requests/s
+80% roots, 20% replies
+Delete post
+0.1 requests/s
+Actor deletes own live post
+Direct post and author timeline
+10 requests/s each
+Visible resources; separate histograms
+
+These rates define a reference workload, not a capacity claim. Root creation also generates 1.6 stateless comment-intent calls/s; include that overhead and latency in the comment operation. Generate an open-loop trace with relative arrival times, logical resource labels, desired states and request keys. Resolve new-resource labels to returned IDs. The scheduler does not slow its offered rate to match response times. Record scheduling delay and timeouts to avoid coordinated omission. Count unavailable continuations explicitly; do not replace them with first pages.
+Run protocol
+Restore the same logical seed for each run. Rebase seed post/comment timestamps and their UUIDv7 time fields to a recorded run anchor, remapping references consistently; keep random bits, graph and relative ages identical. Record both logical-fixture and physical-image hashes. Warm for two minutes, measure for five minutes and observe a one-minute drain/cooldown. Repeat three times with distinct fixed trace seeds. Sweep a common load multiplier to find maximum stable load; keep the operation mix and all service resources fixed. Randomise variant order and report all runs with medians and spread.
+Smoke uses 0.1× the offered rates, 30 seconds warmup, 60 seconds measurement and 30 seconds drain; label it functional validation. For cold-start results, restart the Docker VM in a separate profile: restarting a container alone does not clear the shared kernel cache. Never mix cold and warm latency. Freeze deployment, schema, policy, ownership and settings during measurement.
+Initial target gates
+At the chosen load: full home-feed p95 ≤250 ms; durable post-create p95 ≤100 ms; post-to-last-eligible-PUSH-recipient p99 ≤5 s; counter propagation p99 ≤2 s; errors <0.1%; partial feed pages <0.1%. Queues must remain bounded without positive long-term backlog growth. These are laptop targets, not production capacity claims. Record load-generator scheduling delay and CPU headroom; generator saturation or host swapping invalidates a capacity result. Report failure of a gate rather than reducing work invisibly.
+
+27 Measurements and correctness evaluation
+Required result bundle
+Area
+Measurements
+User experience
+Per-endpoint offered/completed rate; p50/p95/p99/p99.9 latency including network; errors, timeouts, cursor resets and partials. Separate full feed pages from all attempts.
+Freshness
+Capture, receipt and applied lag by source/destination; post delivery lag by author degree/mode; backfill duration; counter age. Use sampled per-post completion, not only heartbeat age.
+Resources
+CPU seconds, peak RSS, disk read/write bytes and IOPS, WAL bytes, network bytes, index/table sizes, connections, locks, vacuum/checkpoint work.
+Amplification
+Feed rows and WAL bytes per post; events and bytes per recipient; candidates examined per returned item; remote seeks/refills; block RPC batches; counter contention.
+Skew and tails
+Break down viewer followee count: 0–50, 51–500, 501–5,000; author follower count: <1k, 1k–10k, 10k–100k, >100k. Include worst shard and hottest post.
+Reproducibility
+Commit/image hashes, schema/index inventory, all settings, fixture/trace hashes, hardware, network, clocks, durability profile and raw histograms.
+
+Independent oracle
+Implement a simple in-memory reference model, separate from serving SQL and worker code. Apply successful mutation histories with their returned entity versions and IDs. For a quiescent comparison, fence new writes, insert barriers on every source, wait until capture/receipt/applied frontiers pass them, and snapshot authority. Compute each viewer’s exact chronological eligible set for the fixed window and compare all pages, bodies, membership and counts.
+The smoke fixture must be checked exhaustively after timing ends. Stream the independent oracle by viewer/bucket to stay within the 1-GiB bench/admin limit. The laptop fixture checks all affected users in correctness runs and a deterministic sample of at least 10,000 viewers during performance runs, including all degree cohorts and forced race cases. Do not call a sample proof of universal correctness.
+Live-history properties
+Record request start, response end, owner commit identity and result. If a block/delete/unfollow response precedes a feed request start, assert that prohibited content is absent. Do not assert a total cross-shard ordering for overlapping calls. Retry tests require one logical result and one state transition. Membership counts are compared only after the relevant frontiers drain, while live tests measure their lag.
+Delivery measurement starts at the author’s durable commit and ends at the final eligible recipient job completion for that event, with exact clock methodology disclosed. Also measure time until a sampled recipient can retrieve the post. PULL authors have no fanout-delivery metric; report their read visibility latency separately.
+
+28 Acceptance tests and implementation sequence
+Test group
+Required cases and pass condition
+Mutation identity
+Concurrent same-key requests; changed payload; response loss after commit; retry after target deletion. Exactly one committed transition and stable response IDs.
+Graph coverage
+Follow before/after fanout cursor; post late commit; unfollow/refollow; inactive edge stretches; zero followers; 20k PULL hub and 8k PUSH author. Exact drained feed, no version regression.
+Ordering and paging
+Equal timestamps, cross-week window, duplicate candidates, all-filtered page, refill beyond 32, 2,000-candidate cap, cursor expiry/reset. No repeated consumed ID or false exhaustion.
+Visibility
+Both block directions; post/account deletion; owner outage; overlap versus non-overlap histories. Zero observed violations of section 2.
+Stream recovery
+Kill capture before/after journal commit; lose ACK; resend overlapping batch; gap; wrong incarnation; unknown schema. No loss or double application, explicit stop on invalid history.
+Job recovery
+Kill before/after batch commit; expire lease; stale worker; DEAD job; concurrent frontier updates. No skipped recipients or premature applied frontier.
+Counters and threads
+Duplicate/reordered contribution; zero then old positive; hot-post contention; deleted parent; cross-thread parent rejection; max depth. Exact drained counts and valid paths.
+Maintenance
+Partition expiry with active cursor; backup restore; slot invalidation; crash each rebuild/move phase. No dual writer; admission remains fenced until consistent.
+
+Build in six reviewable stages
+1. Build the native-architecture container images and Compose stack; implement schemas, hashes, fences, APIs and mutations on one shard. Verify idempotency and direct reads. 2. Run four shards; add handles, block-pair and thread routing. 3. Add outbox capture, journals and ordered relay with recovery tests. 4. Add fanout, backfill, exact merge and cursors. 5. Add counters, retention, telemetry, backups and maintenance rebuild. 6. Run the oracle and fault matrix, then the fixed performance protocol.
+A B1/M1 release requires Compose and Dockerfiles, pinned image digests, healthchecks, volume/reset/restore runbooks, and checked-in migrations and rollback/recovery notes, explicit index inventory, API schemas, deterministic fixture/trace generators, independent oracle, failure tests, run manifests and raw benchmark results. Code compilation or a happy-path demo alone is not acceptance.
+Capacity acceptance and semantic acceptance are separate. A correct implementation can miss the laptop latency target and still provide a useful baseline; label its measured maximum stable load. An implementation with missing permission checks, lost events or unreported partial results cannot be accepted as the reference.
+
+29 Evolution boundaries and references
+Changes that can be evaluated later
+Potential change
+Baseline cost it addresses
+Contract that must survive
+Per-author adaptive policy
+Fixed PUSH/PULL classification
+No missing/duplicate eligible posts during transitions
+RocksDB feed or compact graph runs
+B-tree/WAL amplification and graph memory
+Durability disclosure, versioned membership, replay/rebuild
+DuckDB batch execution
+Bulk backfill, joins and rebuild cost
+Same typed results, coverage and retention semantics
+Fused retrieval/filtering operators
+Candidate materialisation and RPC/SQL overhead
+Exact current visibility, pagination and bounded execution
+Sparse event routing
+Four-copy broadcast and irrelevant no-ops
+Complete recipient coverage and recovery frontiers
+Online movement or replicas
+Maintenance downtime or read scaling
+Fencing, stated consistency and separately measured durability
+
+These are extension points only. B1 includes no autonomous planner, code generator, agent runtime or self-modifying policy. Future designs must publish a delta against this spec and run the same oracle and workload before claiming an improvement. Ranked feeds are a new product contract and require a separate relevance/candidate-recall benchmark.
+Primary implementation references
+[1] PostgreSQL 18 UUID functions. Native uuidv7 generation and timestamp extraction. https://www.postgresql.org/docs/18/functions-uuid.html
+[2] PostgreSQL table partitioning. Partitioned uniqueness must include partition keys. https://www.postgresql.org/docs/current/ddl-partitioning.html
+[3] PostgreSQL index-only scans and covering indexes. Visibility-map requirements and INCLUDE trade-offs. https://www.postgresql.org/docs/current/indexes-index-only-scans.html
+[4] PostgreSQL 18 logical replication message formats. COMMIT LSN, end LSN and transaction messages. https://www.postgresql.org/docs/18/protocol-logicalrep-message-formats.html
+[5] PostgreSQL 18 logical decoding concepts. Crash replay, slot retention and exported snapshots. https://www.postgresql.org/docs/18/logicaldecoding-explanation.html
+[6] PostgreSQL 18 SELECT. Locking and SKIP LOCKED queue behaviour. https://www.postgresql.org/docs/18/sql-select.html
+[7] PostgreSQL ltree. Path operators and GiST indexing. https://www.postgresql.org/docs/current/ltree.html
+References support Postgres mechanism claims; routing, schemas, thresholds, SLOs and protocols are design decisions made here. Version-pin these references with the implementation release. Document review date: [unspecified].
+
+Docker implementation references
+[8] Docker Desktop installation on Mac. Host support and architecture-specific distribution. https://docs.docker.com/desktop/setup/install/mac-install/
+[9] Docker Desktop settings. VM resource and disk configuration. https://docs.docker.com/desktop/settings-and-maintenance/settings/
+[10] Compose service reference. CPU/memory limits, volumes, healthchecks, restart policy and service configuration. https://docs.docker.com/reference/compose-file/services/
+[11] Compose startup order. Readiness dependencies and service_healthy. https://docs.docker.com/compose/how-tos/startup-order/
+[12] Official Postgres container documentation. Architecture support, data-directory layout and persistent volume configuration. https://github.com/docker-library/docs/blob/master/postgres/README.md
+Revision record
+Version 1.1 adds the original large-scale social-network problem and explains the role of the reference system. It replaces the multi-machine deployment with Docker on one Mac, introduces the M1 resource budget and Compose runbook, resizes fixtures and workloads, and changes backup/failure claims to the shared laptop failure domain. Schemas, ownership protocols, visibility rules and reference correctness requirements are retained.
+This revision is a design deliverable. Container images, Compose files, performance results and execution evidence are implementation acceptance items, not artifacts claimed to have been produced with this document. Mac-specific operating defaults are proposed engineering choices; Docker references document the mechanisms they use.

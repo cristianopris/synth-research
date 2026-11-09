@@ -1,0 +1,38 @@
+{
+  "postgres": {
+    "tag": "18.3",
+    "index": "sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db",
+    "linux/amd64": "sha256:a145910d7079e9fbf73e6df19d5fcca0ce59d747cf7d97ac772bff28c3759c32",
+    "linux/arm64": "sha256:0c24d31b13a9801233f136bc80e908bda9577ab7e9c622e572eebc13c186ed4d"
+  },
+  "rust": {
+    "tag": "1.94-bookworm",
+    "index": "sha256:6ae102bdbf528294bc79ad6e1fae682f6f7c2a6e6621506ba959f9685b308a55",
+    "linux/amd64": "sha256:4ec71e955e6c08aeb238885083222ddff79d82eb87654a96c76e38e94da1a53b",
+    "linux/arm64": "sha256:55912ad77b52c411af5ecb4cf8901199b3688dbc96bf979570bbd8834dac69aa"
+  },
+  "pgbouncer": {
+    "tag": "v1.25.2-p0",
+    "index": "sha256:7d7a27d9e90985cab5cf42256f5c13a3120baa4b055b69df37beb272b89b2340",
+    "linux/amd64": "sha256:68969403ee54dbf98601b49a1e92db644a9fdeed5c40969f7f0adce5193ac5b8",
+    "linux/arm64": "sha256:a7f51a178b15e58dbdac312e09a7636fe587333b064b411589b5bc93c8ded5df"
+  },
+  "application": {
+    "build": "Dockerfile",
+    "registry_digest": null,
+    "identity": "record immutable docker image inspect Id after native build"
+  },
+  "postgres16k": {
+    "version": "18.3",
+    "block_size_bytes": 16384,
+    "source_url": "https://ftp.postgresql.org/pub/source/v18.3/postgresql-18.3.tar.bz2",
+    "source_sha256": "d95663fbbf3a80f81a9d98d895266bdcb74ba274bcc04ef6d76630a72dee016f",
+    "base_index": "sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db",
+    "dockerfile": "Dockerfile.pg16k",
+    "local_image": "synth-public-e1-s05-postgres:18.3-16k",
+    "built_image_digest": "record actual native built image ID at candidate freeze",
+    "compatibility": "Fresh 16KiB PGDATA and WAL required.",
+    "native_build_architecture": "linux/arm64",
+    "native_build_note": "PostgreSQL 18.3 built with 16KiB blocks and physical-backup HBA initialization hook."
+  }
+}

@@ -1,0 +1,22 @@
+[package]
+name = "verify"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "net", "fs", "io-util", "signal"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+axum = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+uuid = { version = "1", features = ["serde", "v4", "v7"] }
+chrono = { version = "0.4", features = ["serde"] }
+postgres = { version = "0.19", features = ["with-uuid-1", "with-serde_json-1", "with-chrono-0_4"] }
+sha2 = "0.10"
+libc = "0.2"
+bytes = "1"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+
+[profile.release]
+debug = 1

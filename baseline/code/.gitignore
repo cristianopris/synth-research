@@ -1,0 +1,9 @@
+/target/
+.env
+.env.*
+!.env.example
+.DS_Store
+/.local/
+/exports/
+/results/
+.claude/

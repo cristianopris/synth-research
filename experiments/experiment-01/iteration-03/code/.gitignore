@@ -1,0 +1,12 @@
+/target/
+.DS_Store
+.env
+.env.*
+results/history-*.jsonl
+results/trace-*.json
+results/freshness-*.jsonl
+results/resources-*.jsonl
+__pycache__/
+results/metrics.jsonl
+results/storage-observations.jsonl
+results/raw.noindex/

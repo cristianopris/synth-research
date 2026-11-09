@@ -1,0 +1,216 @@
+name: synth-public-e1-s03
+# Serving envelope: the cpus/mem_limit caps below are fixed in total across the
+# serving services (control, shards, pooler, api, workers, metrics, media): 4.95 CPU and
+# 6.19 GiB. Reallocate freely between them; do not grow the totals. admin and bench are tooling.
+x-app: &app
+  image: ${APP_IMAGE:-synth-public-e1-s03-app:latest}
+  restart: "no"
+  networks: [social]
+  environment: &env
+    DB_PASSWORD_FILE: /secrets/db-password
+    DB_ROLE: postgres
+  volumes: [secrets:/secrets:ro, results:/results]
+x-postgres: &postgres
+  image: ${PG16K_IMAGE:-synth-public-e1-s03-postgres:18.3-16k}
+  restart: "no"
+  shm_size: 256m
+  environment:
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD_FILE: /secrets/db-password
+    POSTGRES_DB: social
+    PGDATA: /var/lib/postgresql/18/docker
+  networks: [social]
+  healthcheck:
+    test: [CMD-SHELL, "pg_isready -U postgres -d social"]
+    interval: 2s
+    timeout: 3s
+    retries: 60
+services:
+  control:
+    <<: *postgres
+    build: {context: ., dockerfile: Dockerfile.pg16k}
+    cpus: .20
+    mem_limit: 256m
+    command: [postgres, -c, listen_addresses=*, -c, wal_level=logical, -c, max_replication_slots=2, -c, max_wal_senders=4, -c, archive_mode=on, -c, "archive_command=if test -f /archive/%f; then cmp %p /archive/%f; else cp %p /archive/%f; fi", -c, shared_buffers=64MB, -c, max_connections=20, -c, track_io_timing=on, -c, work_mem=4MB, -c, maintenance_work_mem=64MB, -c, max_parallel_workers_per_gather=0, -c, idle_in_transaction_session_timeout=5s, -c, max_slot_wal_keep_size=1GB, -c, fsync=on, -c, full_page_writes=on, -c, synchronous_commit=on]
+    volumes: [control_data:/var/lib/postgresql, control_archive:/archive, secrets:/secrets:ro]
+  shard0:
+    <<: *postgres
+    cpus: .75
+    mem_limit: 1g
+    command: [postgres, -c, listen_addresses=*, -c, wal_level=logical, -c, max_replication_slots=2, -c, max_wal_senders=4, -c, archive_mode=on, -c, "archive_command=if test -f /archive/%f; then cmp %p /archive/%f; else cp %p /archive/%f; fi", -c, shared_buffers=256MB, -c, max_connections=40, -c, track_io_timing=on, -c, work_mem=4MB, -c, maintenance_work_mem=64MB, -c, max_parallel_workers_per_gather=0, -c, idle_in_transaction_session_timeout=5s, -c, max_slot_wal_keep_size=1GB, -c, fsync=on, -c, full_page_writes=on, -c, synchronous_commit=on]
+    volumes: [shard0_data:/var/lib/postgresql, shard0_archive:/archive, secrets:/secrets:ro]
+  shard1:
+    <<: *postgres
+    cpus: .75
+    mem_limit: 1g
+    command: [postgres, -c, listen_addresses=*, -c, wal_level=logical, -c, max_replication_slots=2, -c, max_wal_senders=4, -c, archive_mode=on, -c, "archive_command=if test -f /archive/%f; then cmp %p /archive/%f; else cp %p /archive/%f; fi", -c, shared_buffers=256MB, -c, max_connections=40, -c, track_io_timing=on, -c, work_mem=4MB, -c, maintenance_work_mem=64MB, -c, max_parallel_workers_per_gather=0, -c, idle_in_transaction_session_timeout=5s, -c, max_slot_wal_keep_size=1GB, -c, fsync=on, -c, full_page_writes=on, -c, synchronous_commit=on]
+    volumes: [shard1_data:/var/lib/postgresql, shard1_archive:/archive, secrets:/secrets:ro]
+  shard2:
+    <<: *postgres
+    cpus: .75
+    mem_limit: 1g
+    command: [postgres, -c, listen_addresses=*, -c, wal_level=logical, -c, max_replication_slots=2, -c, max_wal_senders=4, -c, archive_mode=on, -c, "archive_command=if test -f /archive/%f; then cmp %p /archive/%f; else cp %p /archive/%f; fi", -c, shared_buffers=256MB, -c, max_connections=40, -c, track_io_timing=on, -c, work_mem=4MB, -c, maintenance_work_mem=64MB, -c, max_parallel_workers_per_gather=0, -c, idle_in_transaction_session_timeout=5s, -c, max_slot_wal_keep_size=1GB, -c, fsync=on, -c, full_page_writes=on, -c, synchronous_commit=on]
+    volumes: [shard2_data:/var/lib/postgresql, shard2_archive:/archive, secrets:/secrets:ro]
+  shard3:
+    <<: *postgres
+    cpus: .75
+    mem_limit: 1g
+    command: [postgres, -c, listen_addresses=*, -c, wal_level=logical, -c, max_replication_slots=2, -c, max_wal_senders=4, -c, archive_mode=on, -c, "archive_command=if test -f /archive/%f; then cmp %p /archive/%f; else cp %p /archive/%f; fi", -c, shared_buffers=256MB, -c, max_connections=40, -c, track_io_timing=on, -c, work_mem=4MB, -c, maintenance_work_mem=64MB, -c, max_parallel_workers_per_gather=0, -c, idle_in_transaction_session_timeout=5s, -c, max_slot_wal_keep_size=1GB, -c, fsync=on, -c, full_page_writes=on, -c, synchronous_commit=on]
+    volumes: [shard3_data:/var/lib/postgresql, shard3_archive:/archive, secrets:/secrets:ro]
+  admin:
+    <<: *app
+    build: .
+    cpus: .60
+    mem_limit: 1g
+    entrypoint: [/app/scripts/entrypoint.sh, admin]
+    command: []
+    # init-local gives the WAL archive volumes to postgres; without these mounts archiving
+    # fails with "Permission denied" and pg_wal is never recycled.
+    volumes: [secrets:/secrets, results:/results, "${HOST_STORAGE_DIR:-/tmp/synth-public-e1-s03-host-input}:/host-input:ro", control_archive:/archives/control, shard0_archive:/archives/shard0, shard1_archive:/archives/shard1, shard2_archive:/archives/shard2, shard3_archive:/archives/shard3]
+  bench:
+    <<: *app
+    cpus: .60
+    mem_limit: 1g
+    entrypoint: [/app/scripts/entrypoint.sh, bench]
+    command: []
+    # Each benchmark run resets the fixture and regenerates matching credentials.
+    volumes: [secrets:/secrets, results:/results]
+  api:
+    <<: *app
+    cpus: .60
+    mem_limit: 512m
+    command: [api]
+    environment:
+      DB_ROLE: social_api
+      DB_PASSWORD_FILE: /secrets/api-db-password
+      API_ADMISSION_PERMITS: "${API_ADMISSION_PERMITS:-64}"
+      CONTROL_DATABASE_URL: "host=pooler port=6432 user=social_api dbname=control"
+      SHARD0_DATABASE_URL: "host=pooler port=6432 user=social_api dbname=shard0"
+      SHARD1_DATABASE_URL: "host=pooler port=6432 user=social_api dbname=shard1"
+      SHARD2_DATABASE_URL: "host=pooler port=6432 user=social_api dbname=shard2"
+      SHARD3_DATABASE_URL: "host=pooler port=6432 user=social_api dbname=shard3"
+    ports: ["127.0.0.1:8443:8443"]
+    healthcheck:
+      test: [CMD, curl, --fail, --cacert, /secrets/ca.crt, https://localhost:8443/health]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  worker0:
+    <<: *app
+    cpus: .10
+    mem_limit: 256m
+    command: [worker]
+    healthcheck:
+      test: [CMD, curl, --fail, http://localhost:9181/metrics]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    environment:
+      DB_ROLE: social_worker
+      DB_PASSWORD_FILE: /secrets/worker-db-password
+      SHARD_ID: "0"
+      WORKER_FAULT_POINT: "${WORKER_FAULT_POINT_0:-}"
+    depends_on:
+      shard0: {condition: service_healthy}
+  worker1:
+    <<: *app
+    cpus: .10
+    mem_limit: 256m
+    command: [worker]
+    healthcheck:
+      test: [CMD, curl, --fail, http://localhost:9181/metrics]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    environment:
+      DB_ROLE: social_worker
+      DB_PASSWORD_FILE: /secrets/worker-db-password
+      SHARD_ID: "1"
+      WORKER_FAULT_POINT: "${WORKER_FAULT_POINT_1:-}"
+    depends_on:
+      shard1: {condition: service_healthy}
+  worker2:
+    <<: *app
+    cpus: .10
+    mem_limit: 256m
+    command: [worker]
+    healthcheck:
+      test: [CMD, curl, --fail, http://localhost:9181/metrics]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    environment:
+      DB_ROLE: social_worker
+      DB_PASSWORD_FILE: /secrets/worker-db-password
+      SHARD_ID: "2"
+      WORKER_FAULT_POINT: "${WORKER_FAULT_POINT_2:-}"
+    depends_on:
+      shard2: {condition: service_healthy}
+  worker3:
+    <<: *app
+    cpus: .10
+    mem_limit: 256m
+    command: [worker]
+    healthcheck:
+      test: [CMD, curl, --fail, http://localhost:9181/metrics]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    environment:
+      DB_ROLE: social_worker
+      DB_PASSWORD_FILE: /secrets/worker-db-password
+      SHARD_ID: "3"
+      WORKER_FAULT_POINT: "${WORKER_FAULT_POINT_3:-}"
+    depends_on:
+      shard3: {condition: service_healthy}
+  pooler:
+    image: ${POOLER_IMAGE:-synth-public-e1-s03-pooler:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile.pooler
+    restart: "no"
+    cpus: .55
+    mem_limit: 128m
+    networks: [social]
+    volumes: [secrets:/secrets:ro]
+    healthcheck:
+      test: [CMD-SHELL, "nc -z 127.0.0.1 6432"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  metrics:
+    <<: *app
+    volumes: [secrets:/secrets:ro, results:/results, "${HOST_STORAGE_DIR:-/tmp/synth-public-e1-s03-host-input}:/host-input:ro"]
+    cpus: .15
+    mem_limit: 256m
+    command: [admin, metrics]
+    healthcheck:
+      test: [CMD, curl, --fail, http://localhost:9181/metrics]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  media:
+    <<: *app
+    cpus: .05
+    mem_limit: 64m
+    command: [admin, media]
+    healthcheck:
+      test: [CMD, curl, --fail, http://localhost:8080/fixture/media]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+networks:
+  social: {}
+volumes:
+  control_data: {}
+  control_archive: {}
+  shard0_data: {}
+  shard0_archive: {}
+  shard1_data: {}
+  shard1_archive: {}
+  shard2_data: {}
+  shard2_archive: {}
+  shard3_data: {}
+  shard3_archive: {}
+  secrets: {}
+  results: {}

@@ -1,0 +1,11 @@
+# Compatibility alias: canonical compose.yaml now uses this same16KiB project.
+name: synth-public-baseline
+services:
+  postgres16k-image:
+    image: ${PG16K_IMAGE:-synth-public-baseline-postgres:18.3-16k}
+    build: {context: ., dockerfile: Dockerfile.pg16k}
+    profiles: [image-build]
+    restart: "no"
+    cpus: .05
+    mem_limit: 128m
+    command: [postgres, --version]

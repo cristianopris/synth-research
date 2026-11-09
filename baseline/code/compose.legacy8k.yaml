@@ -1,0 +1,40 @@
+# Historical8KiB data remains in the original synth-public-baseline named volumes.
+name: synth-public-baseline
+services:
+  control:
+    image: postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
+    build: !reset null
+  shard0:
+    image: postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
+  shard1:
+    image: postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
+  shard2:
+    image: postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
+  shard3:
+    image: postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
+  admin:
+    image: ${APP8K_IMAGE:-synth-public-baseline-app:b1-m1}
+    build:
+      dockerfile: Dockerfile.legacy8k
+      args:
+        POSTGRES_RUNTIME_IMAGE: postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
+  bench:
+    image: ${APP8K_IMAGE:-synth-public-baseline-app:b1-m1}
+  api:
+    image: ${APP8K_IMAGE:-synth-public-baseline-app:b1-m1}
+  worker0:
+    image: ${APP8K_IMAGE:-synth-public-baseline-app:b1-m1}
+  worker1:
+    image: ${APP8K_IMAGE:-synth-public-baseline-app:b1-m1}
+  worker2:
+    image: ${APP8K_IMAGE:-synth-public-baseline-app:b1-m1}
+  worker3:
+    image: ${APP8K_IMAGE:-synth-public-baseline-app:b1-m1}
+  metrics:
+    image: ${APP8K_IMAGE:-synth-public-baseline-app:b1-m1}
+  media:
+    image: ${APP8K_IMAGE:-synth-public-baseline-app:b1-m1}
+  backup:
+    image: ${APP8K_IMAGE:-synth-public-baseline-app:b1-m1}
+  restore:
+    image: ${APP8K_IMAGE:-synth-public-baseline-app:b1-m1}

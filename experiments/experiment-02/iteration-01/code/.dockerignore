@@ -1,0 +1,5 @@
+.git
+target
+results
+*.md
+.DS_Store

@@ -1,0 +1,4215 @@
+{
+  "scope": "Aggregate developer checks, benchmark measurements and run outcomes. Raw request histories, service logs and metric samples are not included.",
+  "records": {
+    "fault-matrix-record-0251/fault-shard0-killed": {
+      "category": "fault_scenario",
+      "result": {
+        "continuations": 3616,
+        "counts": {
+          "continuation expected 200": 3616,
+          "direct expected 200": 1008,
+          "direct expected 503": 2353,
+          "feed expected 200": 8116,
+          "feed expected 503": 3345,
+          "like expected 200": 1301,
+          "like expected 503": 3434,
+          "post expected 201": 10,
+          "post expected 503": 2
+        },
+        "degraded_pages": 11732,
+        "failure": "killed:0",
+        "items_verified": 424586,
+        "p95_ms": {
+          "continuation 200": 34.215500000000006,
+          "direct 200": 2.532125,
+          "direct 503": 2.461917,
+          "feed 200": 37.044667000000004,
+          "feed 503": 1.056,
+          "like 200": 34.859750000000005,
+          "like 503": 3.118833,
+          "post 201": 63.351166,
+          "post 503": 50.959833
+        },
+        "pages": 11732,
+        "pass": true,
+        "phase": "shard0-killed",
+        "seconds": 12.0,
+        "violation_count": 0
+      }
+    },
+    "runs/record-0229-preflight-laptop-v4-quick/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0229-preflight-laptop-v4-quick",
+        "kind": "preflight",
+        "status": "ok",
+        "host_load_1m": 4.09619140625,
+        "reason": null,
+        "elapsed_seconds": 3.7
+      }
+    },
+    "runs/record-0230-preflight-laptop-v4-quick/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0230-preflight-laptop-v4-quick",
+        "kind": "preflight",
+        "status": "ok",
+        "host_load_1m": 3.48388671875,
+        "reason": null,
+        "elapsed_seconds": 3.8
+      }
+    },
+    "runs/record-0231-probe-m1/benchmark-probe-0": {
+      "category": "benchmark",
+      "result": {
+        "acceptance_pending": [
+          "verified standard M1 VM allocation and host swap/pressure",
+          "independent actual run gate audit"
+        ],
+        "candidate_amplification": {
+          "available": true,
+          "candidates_per_returned_item": 1.0022573118846567,
+          "examined": 277503,
+          "excluded_failed_home_feed_attempts": 0,
+          "malformed_successful_pages": 0,
+          "returned": 276878,
+          "scope": "Measured offered-arrival cohort; successful HTTP200 home and continuation feed pages, including partial pages. Logical consumed candidates, not physical SQL rows fetched. Numerator and denominator use identical pages; failures excluded and missing/malformed metadata invalidates aggregate.",
+          "successful_home_feed_pages": 6000
+        },
+        "capacity_valid": false,
+        "cohorts": {
+          "author_10k_100k": {
+            "attempts": 6,
+            "errors": 0,
+            "p95_ms": 20.056673000000004
+          },
+          "author_1k_10k": {
+            "attempts": 49,
+            "errors": 0,
+            "p95_ms": 28.72638
+          },
+          "author_gt100k": {
+            "attempts": 0,
+            "errors": 0,
+            "p95_ms": null
+          },
+          "author_lt1k": {
+            "attempts": 8241,
+            "errors": 0,
+            "p95_ms": 36.316556000000006
+          },
+          "viewer_0_50": {
+            "attempts": 5250,
+            "errors": 0,
+            "p95_ms": 36.377182
+          },
+          "viewer_501_5000": {
+            "attempts": 26,
+            "errors": 0,
+            "p95_ms": 55.278462000000005
+          },
+          "viewer_51_500": {
+            "attempts": 3020,
+            "errors": 0,
+            "p95_ms": 35.444297
+          }
+        },
+        "drain_seconds": 5.0,
+        "endpoints": {
+          "block": {
+            "completed": 15,
+            "completed_per_second": 0.5,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 15,
+            "offered_per_second": 0.5,
+            "p50_ms": 3.880546,
+            "p95_ms": 15.838011000000002,
+            "p999_ms": 15.838011000000002,
+            "p99_ms": 15.838011000000002,
+            "partials": 0,
+            "status_counts": {
+              "200": 15
+            },
+            "successful_p95_ms": 15.838011000000002,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "comment": {
+            "completed": 60,
+            "completed_per_second": 2.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 60,
+            "offered_per_second": 2.0,
+            "p50_ms": 10.108847,
+            "p95_ms": 35.444297,
+            "p999_ms": 49.281097,
+            "p99_ms": 49.281097,
+            "partials": 0,
+            "status_counts": {
+              "201": 60
+            },
+            "successful_p95_ms": 35.444297,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "continuation": {
+            "completed": 1201,
+            "completed_per_second": 40.03333333333333,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 39.68234,
+            "offered": 1201,
+            "offered_per_second": 40.03333333333333,
+            "p50_ms": 8.742431,
+            "p95_ms": 39.68234,
+            "p999_ms": 190.71380599999998,
+            "p99_ms": 96.935641,
+            "partials": 0,
+            "status_counts": {
+              "200": 1201
+            },
+            "successful_p95_ms": 39.68234,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "delete": {
+            "completed": 3,
+            "completed_per_second": 0.1,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 3,
+            "offered_per_second": 0.1,
+            "p50_ms": 9.611713,
+            "p95_ms": 23.091347000000003,
+            "p999_ms": 23.091347000000003,
+            "p99_ms": 23.091347000000003,
+            "partials": 0,
+            "status_counts": {
+              "200": 3
+            },
+            "successful_p95_ms": 23.091347000000003,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "direct": {
+            "completed": 299,
+            "completed_per_second": 9.966666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 299,
+            "offered_per_second": 9.966666666666667,
+            "p50_ms": 2.27784,
+            "p95_ms": 16.242086999999998,
+            "p999_ms": 23.098921,
+            "p99_ms": 21.705378999999997,
+            "partials": 0,
+            "status_counts": {
+              "200": 299
+            },
+            "successful_p95_ms": 16.242086999999998,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "follow": {
+            "completed": 60,
+            "completed_per_second": 2.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 60,
+            "offered_per_second": 2.0,
+            "p50_ms": 9.187800000000001,
+            "p95_ms": 34.707347999999996,
+            "p999_ms": 54.549629,
+            "p99_ms": 54.549629,
+            "partials": 0,
+            "status_counts": {
+              "200": 60
+            },
+            "successful_p95_ms": 34.707347999999996,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "home": {
+            "completed": 4799,
+            "completed_per_second": 159.96666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 39.45962899999999,
+            "offered": 4799,
+            "offered_per_second": 159.96666666666667,
+            "p50_ms": 8.508090000000001,
+            "p95_ms": 39.45962899999999,
+            "p999_ms": 192.092389,
+            "p99_ms": 102.434225,
+            "partials": 0,
+            "status_counts": {
+              "200": 4799
+            },
+            "successful_p95_ms": 39.45962899999999,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "like": {
+            "completed": 1500,
+            "completed_per_second": 50.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 1500,
+            "offered_per_second": 50.0,
+            "p50_ms": 3.968972,
+            "p95_ms": 28.764921,
+            "p999_ms": 115.60909699999999,
+            "p99_ms": 66.99496099999999,
+            "partials": 0,
+            "status_counts": {
+              "200": 1500
+            },
+            "successful_p95_ms": 28.764921,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "timeline": {
+            "completed": 299,
+            "completed_per_second": 9.966666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 37.186836,
+            "offered": 299,
+            "offered_per_second": 9.966666666666667,
+            "p50_ms": 7.670967,
+            "p95_ms": 37.186836,
+            "p999_ms": 221.17297399999998,
+            "p99_ms": 113.033265,
+            "partials": 0,
+            "status_counts": {
+              "200": 299
+            },
+            "successful_p95_ms": 37.186836,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          }
+        },
+        "expected_freshness_samples": 1590,
+        "expected_post_visibility_samples": 60,
+        "freshness_cohort": "originating offered arrivals in measurement window; drain completions remain in population",
+        "max_schedule_delay_ms": 9.306682,
+        "measure_seconds": 30.0,
+        "multiplier": 1.0,
+        "profile": "probe",
+        "run": 0,
+        "shard_tails": [
+          {
+            "actor_owner_shard": 0,
+            "p99_ms": 113.033265
+          },
+          {
+            "actor_owner_shard": 1,
+            "p99_ms": 99.574014
+          },
+          {
+            "actor_owner_shard": 2,
+            "p99_ms": 80.986379
+          },
+          {
+            "actor_owner_shard": 3,
+            "p99_ms": 77.880099
+          }
+        ],
+        "warm_seconds": 5.0
+      }
+    },
+    "runs/record-0231-probe-m1/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0231-probe-m1",
+        "kind": "probe",
+        "status": "ok",
+        "host_load_1m": 3.9892578125,
+        "vm_cpu_sha256_mbps": 3091,
+        "log_error_lines": {},
+        "reason": null,
+        "elapsed_seconds": 55.3
+      }
+    },
+    "runs/record-0231-probe-m1/probe-summary": {
+      "category": "probe",
+      "result": {
+        "errors": 0,
+        "multiplier": 1.0,
+        "requests": 8296,
+        "seconds": 30.0,
+        "service_cpu": {
+          "api": {
+            "cores": 0.4538476601826825,
+            "throttled_fraction": 0.08620689655172414
+          },
+          "control": {
+            "cores": 0.02525039361243448,
+            "throttled_fraction": 0.04048582995951417
+          },
+          "media": {
+            "cores": 0.002299374159699829,
+            "throttled_fraction": 0.5294117647058824
+          },
+          "pooler": {
+            "cores": 0.10978066749647687,
+            "throttled_fraction": 0.0
+          },
+          "shard0": {
+            "cores": 0.37438676175924807,
+            "throttled_fraction": 0.023972602739726026
+          },
+          "shard1": {
+            "cores": 0.34893458291502755,
+            "throttled_fraction": 0.02054794520547945
+          },
+          "shard2": {
+            "cores": 0.34637771384742194,
+            "throttled_fraction": 0.00684931506849315
+          },
+          "shard3": {
+            "cores": 0.35577576532025246,
+            "throttled_fraction": 0.017123287671232876
+          },
+          "worker0": {
+            "cores": 0.02196608605002303,
+            "throttled_fraction": 0.04895104895104895
+          },
+          "worker1": {
+            "cores": 0.022781805583735232,
+            "throttled_fraction": 0.06315789473684211
+          },
+          "worker2": {
+            "cores": 0.023168013767878526,
+            "throttled_fraction": 0.05964912280701754
+          },
+          "worker3": {
+            "cores": 0.022553019956774598,
+            "throttled_fraction": 0.04895104895104895
+          }
+        },
+        "statuses": {
+          "200": 8176,
+          "201": 120
+        }
+      }
+    },
+    "runs/record-0232-probe-m2/benchmark-probe-0": {
+      "category": "benchmark",
+      "result": {
+        "acceptance_pending": [
+          "verified standard M1 VM allocation and host swap/pressure",
+          "independent actual run gate audit"
+        ],
+        "candidate_amplification": {
+          "available": true,
+          "candidates_per_returned_item": 1.00226241649897,
+          "examined": 505026,
+          "excluded_failed_home_feed_attempts": 1067,
+          "malformed_successful_pages": 0,
+          "returned": 503886,
+          "scope": "Measured offered-arrival cohort; successful HTTP200 home and continuation feed pages, including partial pages. Logical consumed candidates, not physical SQL rows fetched. Numerator and denominator use identical pages; failures excluded and missing/malformed metadata invalidates aggregate.",
+          "successful_home_feed_pages": 10933
+        },
+        "capacity_valid": false,
+        "cohorts": {
+          "author_10k_100k": {
+            "attempts": 17,
+            "errors": 3,
+            "p95_ms": 323.605712
+          },
+          "author_1k_10k": {
+            "attempts": 82,
+            "errors": 6,
+            "p95_ms": 275.428713
+          },
+          "author_gt100k": {
+            "attempts": 0,
+            "errors": 0,
+            "p95_ms": null
+          },
+          "author_lt1k": {
+            "attempts": 16494,
+            "errors": 1515,
+            "p95_ms": 228.38009399999999
+          },
+          "viewer_0_50": {
+            "attempts": 10625,
+            "errors": 963,
+            "p95_ms": 225.263885
+          },
+          "viewer_501_5000": {
+            "attempts": 60,
+            "errors": 8,
+            "p95_ms": 270.93837900000005
+          },
+          "viewer_51_500": {
+            "attempts": 5908,
+            "errors": 553,
+            "p95_ms": 232.903258
+          }
+        },
+        "drain_seconds": 5.0,
+        "endpoints": {
+          "block": {
+            "completed": 30,
+            "completed_per_second": 1.0,
+            "cursor_resets": 0,
+            "errors": 1,
+            "full_page_p95_ms": null,
+            "offered": 30,
+            "offered_per_second": 1.0,
+            "p50_ms": 87.751638,
+            "p95_ms": 223.77934199999999,
+            "p999_ms": 245.43004599999998,
+            "p99_ms": 245.43004599999998,
+            "partials": 0,
+            "status_counts": {
+              "200": 29,
+              "429": 1
+            },
+            "successful_p95_ms": 223.77934199999999,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "comment": {
+            "completed": 120,
+            "completed_per_second": 4.0,
+            "cursor_resets": 0,
+            "errors": 14,
+            "full_page_p95_ms": null,
+            "offered": 120,
+            "offered_per_second": 4.0,
+            "p50_ms": 137.916925,
+            "p95_ms": 295.828347,
+            "p999_ms": 476.090045,
+            "p99_ms": 361.198927,
+            "partials": 0,
+            "status_counts": {
+              "201": 106,
+              "429": 14
+            },
+            "successful_p95_ms": 295.828347,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "continuation": {
+            "completed": 2401,
+            "completed_per_second": 80.03333333333333,
+            "cursor_resets": 0,
+            "errors": 231,
+            "full_page_p95_ms": 236.393181,
+            "offered": 2401,
+            "offered_per_second": 80.03333333333333,
+            "p50_ms": 123.052098,
+            "p95_ms": 232.916178,
+            "p999_ms": 360.29150899999996,
+            "p99_ms": 281.806046,
+            "partials": 0,
+            "status_counts": {
+              "200": 2170,
+              "429": 231
+            },
+            "successful_p95_ms": 236.393181,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "delete": {
+            "completed": 6,
+            "completed_per_second": 0.2,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 6,
+            "offered_per_second": 0.2,
+            "p50_ms": 83.653044,
+            "p95_ms": 104.168504,
+            "p999_ms": 104.168504,
+            "p99_ms": 104.168504,
+            "partials": 0,
+            "status_counts": {
+              "200": 6
+            },
+            "successful_p95_ms": 104.168504,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "direct": {
+            "completed": 599,
+            "completed_per_second": 19.966666666666665,
+            "cursor_resets": 0,
+            "errors": 73,
+            "full_page_p95_ms": null,
+            "offered": 599,
+            "offered_per_second": 19.966666666666665,
+            "p50_ms": 44.030387000000005,
+            "p95_ms": 139.104174,
+            "p999_ms": 247.46733700000001,
+            "p99_ms": 205.80371200000002,
+            "partials": 0,
+            "status_counts": {
+              "200": 526,
+              "429": 73
+            },
+            "successful_p95_ms": 141.457801,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "follow": {
+            "completed": 120,
+            "completed_per_second": 4.0,
+            "cursor_resets": 0,
+            "errors": 12,
+            "full_page_p95_ms": null,
+            "offered": 120,
+            "offered_per_second": 4.0,
+            "p50_ms": 108.65134400000001,
+            "p95_ms": 270.93837900000005,
+            "p999_ms": 381.45662799999997,
+            "p99_ms": 353.529007,
+            "partials": 0,
+            "status_counts": {
+              "200": 108,
+              "429": 12
+            },
+            "successful_p95_ms": 270.93837900000005,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "home": {
+            "completed": 9599,
+            "completed_per_second": 319.96666666666664,
+            "cursor_resets": 0,
+            "errors": 836,
+            "full_page_p95_ms": 238.83587899999998,
+            "offered": 9599,
+            "offered_per_second": 319.96666666666664,
+            "p50_ms": 123.731338,
+            "p95_ms": 235.19393300000002,
+            "p999_ms": 352.01104599999996,
+            "p99_ms": 291.452799,
+            "partials": 0,
+            "status_counts": {
+              "200": 8763,
+              "429": 836
+            },
+            "successful_p95_ms": 238.83587899999998,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "like": {
+            "completed": 2999,
+            "completed_per_second": 99.96666666666667,
+            "cursor_resets": 0,
+            "errors": 274,
+            "full_page_p95_ms": null,
+            "offered": 2999,
+            "offered_per_second": 99.96666666666667,
+            "p50_ms": 86.749506,
+            "p95_ms": 199.60363900000002,
+            "p999_ms": 353.676927,
+            "p99_ms": 270.510797,
+            "partials": 0,
+            "status_counts": {
+              "200": 2725,
+              "429": 274
+            },
+            "successful_p95_ms": 202.39630200000002,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "timeline": {
+            "completed": 599,
+            "completed_per_second": 19.966666666666665,
+            "cursor_resets": 0,
+            "errors": 73,
+            "full_page_p95_ms": 224.909888,
+            "offered": 599,
+            "offered_per_second": 19.966666666666665,
+            "p50_ms": 105.267516,
+            "p95_ms": 223.532254,
+            "p999_ms": 320.684546,
+            "p99_ms": 271.276007,
+            "partials": 0,
+            "status_counts": {
+              "200": 526,
+              "429": 73
+            },
+            "successful_p95_ms": 224.909888,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          }
+        },
+        "expected_freshness_samples": 2887,
+        "expected_post_visibility_samples": 110,
+        "freshness_cohort": "originating offered arrivals in measurement window; drain completions remain in population",
+        "max_schedule_delay_ms": 35.905010000000004,
+        "measure_seconds": 30.0,
+        "multiplier": 2.0,
+        "profile": "probe",
+        "run": 0,
+        "shard_tails": [
+          {
+            "actor_owner_shard": 0,
+            "p99_ms": 290.35592099999997
+          },
+          {
+            "actor_owner_shard": 1,
+            "p99_ms": 287.12946200000005
+          },
+          {
+            "actor_owner_shard": 2,
+            "p99_ms": 295.782007
+          },
+          {
+            "actor_owner_shard": 3,
+            "p99_ms": 276.679589
+          }
+        ],
+        "warm_seconds": 5.0
+      }
+    },
+    "runs/record-0232-probe-m2/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0232-probe-m2",
+        "kind": "probe",
+        "status": "ok",
+        "host_load_1m": 2.7236328125,
+        "vm_cpu_sha256_mbps": 3125,
+        "log_error_lines": {},
+        "reason": null,
+        "elapsed_seconds": 55.6
+      }
+    },
+    "runs/record-0232-probe-m2/probe-summary": {
+      "category": "probe",
+      "result": {
+        "errors": 1524,
+        "multiplier": 2.0,
+        "requests": 16593,
+        "seconds": 30.0,
+        "service_cpu": {
+          "api": {
+            "cores": 0.9578959140965163,
+            "throttled_fraction": 0.9448275862068966
+          },
+          "control": {
+            "cores": 0.026334839387742025,
+            "throttled_fraction": 0.043478260869565216
+          },
+          "media": {
+            "cores": 0.0026772627301634867,
+            "throttled_fraction": 0.5526315789473685
+          },
+          "pooler": {
+            "cores": 0.171174348945781,
+            "throttled_fraction": 0.0034482758620689655
+          },
+          "shard0": {
+            "cores": 0.7072386028976142,
+            "throttled_fraction": 0.5103448275862069
+          },
+          "shard1": {
+            "cores": 0.6545842954036263,
+            "throttled_fraction": 0.23875432525951557
+          },
+          "shard2": {
+            "cores": 0.6726361902238922,
+            "throttled_fraction": 0.296551724137931
+          },
+          "shard3": {
+            "cores": 0.6847493472603605,
+            "throttled_fraction": 0.2975778546712803
+          },
+          "worker0": {
+            "cores": 0.023668906501018404,
+            "throttled_fraction": 0.04482758620689655
+          },
+          "worker1": {
+            "cores": 0.023409943585565147,
+            "throttled_fraction": 0.04844290657439446
+          },
+          "worker2": {
+            "cores": 0.024398299714665332,
+            "throttled_fraction": 0.04844290657439446
+          },
+          "worker3": {
+            "cores": 0.024595362997666643,
+            "throttled_fraction": 0.04152249134948097
+          }
+        },
+        "statuses": {
+          "200": 14853,
+          "201": 216,
+          "429": 1524
+        }
+      }
+    },
+    "runs/record-0233-probe-m1/benchmark-probe-0": {
+      "category": "benchmark",
+      "result": {
+        "acceptance_pending": [
+          "verified standard M1 VM allocation and host swap/pressure",
+          "independent actual run gate audit"
+        ],
+        "candidate_amplification": {
+          "available": true,
+          "candidates_per_returned_item": 1.002220269542169,
+          "examined": 277157,
+          "excluded_failed_home_feed_attempts": 0,
+          "malformed_successful_pages": 0,
+          "returned": 276543,
+          "scope": "Measured offered-arrival cohort; successful HTTP200 home and continuation feed pages, including partial pages. Logical consumed candidates, not physical SQL rows fetched. Numerator and denominator use identical pages; failures excluded and missing/malformed metadata invalidates aggregate.",
+          "successful_home_feed_pages": 6000
+        },
+        "capacity_valid": false,
+        "cohorts": {
+          "author_10k_100k": {
+            "attempts": 1,
+            "errors": 0,
+            "p95_ms": 8.577176
+          },
+          "author_1k_10k": {
+            "attempts": 57,
+            "errors": 0,
+            "p95_ms": 12.37726
+          },
+          "author_gt100k": {
+            "attempts": 0,
+            "errors": 0,
+            "p95_ms": null
+          },
+          "author_lt1k": {
+            "attempts": 8238,
+            "errors": 0,
+            "p95_ms": 13.062675
+          },
+          "viewer_0_50": {
+            "attempts": 5262,
+            "errors": 0,
+            "p95_ms": 12.617138999999998
+          },
+          "viewer_501_5000": {
+            "attempts": 23,
+            "errors": 0,
+            "p95_ms": 14.779257000000001
+          },
+          "viewer_51_500": {
+            "attempts": 3011,
+            "errors": 0,
+            "p95_ms": 13.834128
+          }
+        },
+        "drain_seconds": 5.0,
+        "endpoints": {
+          "block": {
+            "completed": 15,
+            "completed_per_second": 0.5,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 15,
+            "offered_per_second": 0.5,
+            "p50_ms": 3.730387,
+            "p95_ms": 54.003176999999994,
+            "p999_ms": 54.003176999999994,
+            "p99_ms": 54.003176999999994,
+            "partials": 0,
+            "status_counts": {
+              "200": 15
+            },
+            "successful_p95_ms": 54.003176999999994,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "comment": {
+            "completed": 60,
+            "completed_per_second": 2.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 60,
+            "offered_per_second": 2.0,
+            "p50_ms": 8.881544,
+            "p95_ms": 13.715714,
+            "p999_ms": 58.053843,
+            "p99_ms": 58.053843,
+            "partials": 0,
+            "status_counts": {
+              "201": 60
+            },
+            "successful_p95_ms": 13.715714,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "continuation": {
+            "completed": 1201,
+            "completed_per_second": 40.03333333333333,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 13.721722000000002,
+            "offered": 1201,
+            "offered_per_second": 40.03333333333333,
+            "p50_ms": 9.047717,
+            "p95_ms": 13.721722000000002,
+            "p999_ms": 89.013343,
+            "p99_ms": 34.566885,
+            "partials": 0,
+            "status_counts": {
+              "200": 1201
+            },
+            "successful_p95_ms": 13.721722000000002,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "delete": {
+            "completed": 3,
+            "completed_per_second": 0.1,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 3,
+            "offered_per_second": 0.1,
+            "p50_ms": 7.373754,
+            "p95_ms": 7.6573,
+            "p999_ms": 7.6573,
+            "p99_ms": 7.6573,
+            "partials": 0,
+            "status_counts": {
+              "200": 3
+            },
+            "successful_p95_ms": 7.6573,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "direct": {
+            "completed": 299,
+            "completed_per_second": 9.966666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 299,
+            "offered_per_second": 9.966666666666667,
+            "p50_ms": 2.838964,
+            "p95_ms": 4.941678,
+            "p999_ms": 43.281093,
+            "p99_ms": 14.466676999999999,
+            "partials": 0,
+            "status_counts": {
+              "200": 299
+            },
+            "successful_p95_ms": 4.941678,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "follow": {
+            "completed": 60,
+            "completed_per_second": 2.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 60,
+            "offered_per_second": 2.0,
+            "p50_ms": 8.894509000000001,
+            "p95_ms": 13.146557000000001,
+            "p999_ms": 13.282879,
+            "p99_ms": 13.282879,
+            "partials": 0,
+            "status_counts": {
+              "200": 60
+            },
+            "successful_p95_ms": 13.146557000000001,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "home": {
+            "completed": 4799,
+            "completed_per_second": 159.96666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 13.440926000000001,
+            "offered": 4799,
+            "offered_per_second": 159.96666666666667,
+            "p50_ms": 8.122211,
+            "p95_ms": 13.440926000000001,
+            "p999_ms": 80.597385,
+            "p99_ms": 33.975009,
+            "partials": 0,
+            "status_counts": {
+              "200": 4799
+            },
+            "successful_p95_ms": 13.440926000000001,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "like": {
+            "completed": 1500,
+            "completed_per_second": 50.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 1500,
+            "offered_per_second": 50.0,
+            "p50_ms": 4.290139,
+            "p95_ms": 9.26855,
+            "p999_ms": 73.34488400000001,
+            "p99_ms": 31.160755,
+            "partials": 0,
+            "status_counts": {
+              "200": 1500
+            },
+            "successful_p95_ms": 9.26855,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "timeline": {
+            "completed": 299,
+            "completed_per_second": 9.966666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 13.705048,
+            "offered": 299,
+            "offered_per_second": 9.966666666666667,
+            "p50_ms": 7.913723000000001,
+            "p95_ms": 13.705048,
+            "p999_ms": 35.455843,
+            "p99_ms": 19.846963000000002,
+            "partials": 0,
+            "status_counts": {
+              "200": 299
+            },
+            "successful_p95_ms": 13.705048,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          }
+        },
+        "expected_freshness_samples": 1590,
+        "expected_post_visibility_samples": 60,
+        "freshness_cohort": "originating offered arrivals in measurement window; drain completions remain in population",
+        "max_schedule_delay_ms": 6.6659299999999995,
+        "measure_seconds": 30.0,
+        "multiplier": 1.0,
+        "profile": "probe",
+        "run": 0,
+        "shard_tails": [
+          {
+            "actor_owner_shard": 0,
+            "p99_ms": 29.149136000000002
+          },
+          {
+            "actor_owner_shard": 1,
+            "p99_ms": 33.364927
+          },
+          {
+            "actor_owner_shard": 2,
+            "p99_ms": 42.430302000000005
+          },
+          {
+            "actor_owner_shard": 3,
+            "p99_ms": 27.445385
+          }
+        ],
+        "warm_seconds": 5.0
+      }
+    },
+    "runs/record-0233-probe-m1/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0233-probe-m1",
+        "kind": "probe",
+        "status": "ok",
+        "host_load_1m": 2.724609375,
+        "vm_cpu_sha256_mbps": 3116,
+        "log_error_lines": {},
+        "reason": null,
+        "elapsed_seconds": 55.4
+      }
+    },
+    "runs/record-0233-probe-m1/probe-summary": {
+      "category": "probe",
+      "result": {
+        "errors": 0,
+        "multiplier": 1.0,
+        "requests": 8296,
+        "seconds": 30.0,
+        "service_cpu": {
+          "api": {
+            "cores": 0.38167152406265037,
+            "throttled_fraction": 0.0
+          },
+          "control": {
+            "cores": 0.02369130964757144,
+            "throttled_fraction": 0.0625
+          },
+          "media": {
+            "cores": 0.0024506242098636297,
+            "throttled_fraction": 0.5142857142857142
+          },
+          "pooler": {
+            "cores": 0.09655242862248017,
+            "throttled_fraction": 0.0
+          },
+          "shard0": {
+            "cores": 0.3320294979960262,
+            "throttled_fraction": 0.0
+          },
+          "shard1": {
+            "cores": 0.3145545824532987,
+            "throttled_fraction": 0.010344827586206896
+          },
+          "shard2": {
+            "cores": 0.3135092305754922,
+            "throttled_fraction": 0.0
+          },
+          "shard3": {
+            "cores": 0.3223728794439492,
+            "throttled_fraction": 0.013793103448275862
+          },
+          "worker0": {
+            "cores": 0.019972844174780208,
+            "throttled_fraction": 0.05338078291814947
+          },
+          "worker1": {
+            "cores": 0.019722634122428806,
+            "throttled_fraction": 0.0425531914893617
+          },
+          "worker2": {
+            "cores": 0.021483241275973224,
+            "throttled_fraction": 0.04946996466431095
+          },
+          "worker3": {
+            "cores": 0.020121170431527582,
+            "throttled_fraction": 0.04225352112676056
+          }
+        },
+        "statuses": {
+          "200": 8176,
+          "201": 120
+        }
+      }
+    },
+    "runs/record-0234-preflight-laptop-v4-quick/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0234-preflight-laptop-v4-quick",
+        "kind": "preflight",
+        "status": "ok",
+        "host_load_1m": 3.23876953125,
+        "reason": null,
+        "elapsed_seconds": 3.9
+      }
+    },
+    "runs/record-0235-probe-m1/benchmark-probe-0": {
+      "category": "benchmark",
+      "result": {
+        "acceptance_pending": [
+          "verified standard M1 VM allocation and host swap/pressure",
+          "independent actual run gate audit"
+        ],
+        "candidate_amplification": {
+          "available": true,
+          "candidates_per_returned_item": 1.0022417146948015,
+          "examined": 277194,
+          "excluded_failed_home_feed_attempts": 0,
+          "malformed_successful_pages": 0,
+          "returned": 276574,
+          "scope": "Measured offered-arrival cohort; successful HTTP200 home and continuation feed pages, including partial pages. Logical consumed candidates, not physical SQL rows fetched. Numerator and denominator use identical pages; failures excluded and missing/malformed metadata invalidates aggregate.",
+          "successful_home_feed_pages": 6000
+        },
+        "capacity_valid": false,
+        "cohorts": {
+          "author_10k_100k": {
+            "attempts": 3,
+            "errors": 0,
+            "p95_ms": 8.131471
+          },
+          "author_1k_10k": {
+            "attempts": 60,
+            "errors": 0,
+            "p95_ms": 9.597473
+          },
+          "author_gt100k": {
+            "attempts": 0,
+            "errors": 0,
+            "p95_ms": null
+          },
+          "author_lt1k": {
+            "attempts": 8233,
+            "errors": 0,
+            "p95_ms": 11.926681
+          },
+          "viewer_0_50": {
+            "attempts": 5244,
+            "errors": 0,
+            "p95_ms": 11.395133999999999
+          },
+          "viewer_501_5000": {
+            "attempts": 24,
+            "errors": 0,
+            "p95_ms": 17.206341000000002
+          },
+          "viewer_51_500": {
+            "attempts": 3028,
+            "errors": 0,
+            "p95_ms": 12.545884
+          }
+        },
+        "drain_seconds": 5.0,
+        "endpoints": {
+          "block": {
+            "completed": 15,
+            "completed_per_second": 0.5,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 15,
+            "offered_per_second": 0.5,
+            "p50_ms": 2.74442,
+            "p95_ms": 9.210384000000001,
+            "p999_ms": 9.210384000000001,
+            "p99_ms": 9.210384000000001,
+            "partials": 0,
+            "status_counts": {
+              "200": 15
+            },
+            "successful_p95_ms": 9.210384000000001,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "comment": {
+            "completed": 60,
+            "completed_per_second": 2.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 60,
+            "offered_per_second": 2.0,
+            "p50_ms": 8.405086,
+            "p95_ms": 11.599383,
+            "p999_ms": 18.130675,
+            "p99_ms": 18.130675,
+            "partials": 0,
+            "status_counts": {
+              "201": 60
+            },
+            "successful_p95_ms": 11.599383,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "continuation": {
+            "completed": 1201,
+            "completed_per_second": 40.03333333333333,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 12.42455,
+            "offered": 1201,
+            "offered_per_second": 40.03333333333333,
+            "p50_ms": 8.346591,
+            "p95_ms": 12.42455,
+            "p999_ms": 58.034049,
+            "p99_ms": 22.793925,
+            "partials": 0,
+            "status_counts": {
+              "200": 1201
+            },
+            "successful_p95_ms": 12.42455,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "delete": {
+            "completed": 3,
+            "completed_per_second": 0.1,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 3,
+            "offered_per_second": 0.1,
+            "p50_ms": 6.582546,
+            "p95_ms": 14.309718,
+            "p999_ms": 14.309718,
+            "p99_ms": 14.309718,
+            "partials": 0,
+            "status_counts": {
+              "200": 3
+            },
+            "successful_p95_ms": 14.309718,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "direct": {
+            "completed": 299,
+            "completed_per_second": 9.966666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 299,
+            "offered_per_second": 9.966666666666667,
+            "p50_ms": 2.198718,
+            "p95_ms": 4.069504,
+            "p999_ms": 11.392595000000002,
+            "p99_ms": 8.330634,
+            "partials": 0,
+            "status_counts": {
+              "200": 299
+            },
+            "successful_p95_ms": 4.069504,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "follow": {
+            "completed": 60,
+            "completed_per_second": 2.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 60,
+            "offered_per_second": 2.0,
+            "p50_ms": 7.857596,
+            "p95_ms": 11.317135,
+            "p999_ms": 21.532342,
+            "p99_ms": 21.532342,
+            "partials": 0,
+            "status_counts": {
+              "200": 60
+            },
+            "successful_p95_ms": 11.317135,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "home": {
+            "completed": 4799,
+            "completed_per_second": 159.96666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 12.392801,
+            "offered": 4799,
+            "offered_per_second": 159.96666666666667,
+            "p50_ms": 7.908721,
+            "p95_ms": 12.392801,
+            "p999_ms": 68.960883,
+            "p99_ms": 26.707133,
+            "partials": 0,
+            "status_counts": {
+              "200": 4799
+            },
+            "successful_p95_ms": 12.392801,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "like": {
+            "completed": 1500,
+            "completed_per_second": 50.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 1500,
+            "offered_per_second": 50.0,
+            "p50_ms": 3.526755,
+            "p95_ms": 7.810681000000001,
+            "p999_ms": 53.63400600000001,
+            "p99_ms": 17.121592,
+            "partials": 0,
+            "status_counts": {
+              "200": 1500
+            },
+            "successful_p95_ms": 7.810681000000001,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "timeline": {
+            "completed": 299,
+            "completed_per_second": 9.966666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 13.493877999999999,
+            "offered": 299,
+            "offered_per_second": 9.966666666666667,
+            "p50_ms": 7.144508000000001,
+            "p95_ms": 13.493877999999999,
+            "p999_ms": 50.930631,
+            "p99_ms": 30.527596,
+            "partials": 0,
+            "status_counts": {
+              "200": 299
+            },
+            "successful_p95_ms": 13.493877999999999,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          }
+        },
+        "expected_freshness_samples": 1590,
+        "expected_post_visibility_samples": 60,
+        "freshness_cohort": "originating offered arrivals in measurement window; drain completions remain in population",
+        "max_schedule_delay_ms": 3.497549,
+        "measure_seconds": 30.0,
+        "multiplier": 1.0,
+        "profile": "probe",
+        "run": 0,
+        "shard_tails": [
+          {
+            "actor_owner_shard": 0,
+            "p99_ms": 29.150262
+          },
+          {
+            "actor_owner_shard": 1,
+            "p99_ms": 20.488426
+          },
+          {
+            "actor_owner_shard": 2,
+            "p99_ms": 24.098509999999997
+          },
+          {
+            "actor_owner_shard": 3,
+            "p99_ms": 21.328591000000003
+          }
+        ],
+        "warm_seconds": 5.0
+      }
+    },
+    "runs/record-0235-probe-m1/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0235-probe-m1",
+        "kind": "probe",
+        "status": "ok",
+        "host_load_1m": 3.1044921875,
+        "vm_cpu_sha256_mbps": 3113,
+        "log_error_lines": {},
+        "reason": null,
+        "elapsed_seconds": 55.6
+      }
+    },
+    "runs/record-0235-probe-m1/probe-summary": {
+      "category": "probe",
+      "result": {
+        "errors": 0,
+        "multiplier": 1.0,
+        "requests": 8296,
+        "seconds": 30.0,
+        "service_cpu": {
+          "api": {
+            "cores": 0.3655651821037318,
+            "throttled_fraction": 0.0
+          },
+          "control": {
+            "cores": 0.02345812161346029,
+            "throttled_fraction": 0.0514018691588785
+          },
+          "media": {
+            "cores": 0.0019446772266276066,
+            "throttled_fraction": 0.4117647058823529
+          },
+          "pooler": {
+            "cores": 0.09538062855322636,
+            "throttled_fraction": 0.0
+          },
+          "shard0": {
+            "cores": 0.33828439290102386,
+            "throttled_fraction": 0.013793103448275862
+          },
+          "shard1": {
+            "cores": 0.31228044680803646,
+            "throttled_fraction": 0.0
+          },
+          "shard2": {
+            "cores": 0.3232731591241351,
+            "throttled_fraction": 0.006896551724137931
+          },
+          "shard3": {
+            "cores": 0.31851601340589647,
+            "throttled_fraction": 0.0
+          },
+          "worker0": {
+            "cores": 0.019323467082361382,
+            "throttled_fraction": 0.03169014084507042
+          },
+          "worker1": {
+            "cores": 0.019416808003182705,
+            "throttled_fraction": 0.03272727272727273
+          },
+          "worker2": {
+            "cores": 0.021507789451105055,
+            "throttled_fraction": 0.04529616724738676
+          },
+          "worker3": {
+            "cores": 0.020048678108114632,
+            "throttled_fraction": 0.035211267605633804
+          }
+        },
+        "statuses": {
+          "200": 8176,
+          "201": 120
+        }
+      }
+    },
+    "runs/record-0236-preflight-laptop-v4-quick/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0236-preflight-laptop-v4-quick",
+        "kind": "preflight",
+        "status": "ok",
+        "host_load_1m": 4.3349609375,
+        "reason": null,
+        "elapsed_seconds": 3.7
+      }
+    },
+    "runs/record-0237-probe-m1/benchmark-probe-0": {
+      "category": "benchmark",
+      "result": {
+        "acceptance_pending": [
+          "verified standard M1 VM allocation and host swap/pressure",
+          "independent actual run gate audit"
+        ],
+        "candidate_amplification": {
+          "available": true,
+          "candidates_per_returned_item": 1.0028536353068562,
+          "examined": 276927,
+          "excluded_failed_home_feed_attempts": 0,
+          "malformed_successful_pages": 0,
+          "returned": 276139,
+          "scope": "Measured offered-arrival cohort; successful HTTP200 home and continuation feed pages, including partial pages. Logical consumed candidates, not physical SQL rows fetched. Numerator and denominator use identical pages; failures excluded and missing/malformed metadata invalidates aggregate.",
+          "successful_home_feed_pages": 6000
+        },
+        "capacity_valid": false,
+        "cohorts": {
+          "author_10k_100k": {
+            "attempts": 6,
+            "errors": 0,
+            "p95_ms": 4.781055
+          },
+          "author_1k_10k": {
+            "attempts": 40,
+            "errors": 0,
+            "p95_ms": 5.5125530000000005
+          },
+          "author_gt100k": {
+            "attempts": 0,
+            "errors": 0,
+            "p95_ms": null
+          },
+          "author_lt1k": {
+            "attempts": 8250,
+            "errors": 0,
+            "p95_ms": 6.120503
+          },
+          "viewer_0_50": {
+            "attempts": 5239,
+            "errors": 0,
+            "p95_ms": 5.843463
+          },
+          "viewer_501_5000": {
+            "attempts": 23,
+            "errors": 0,
+            "p95_ms": 8.599015000000001
+          },
+          "viewer_51_500": {
+            "attempts": 3034,
+            "errors": 0,
+            "p95_ms": 6.38842
+          }
+        },
+        "drain_seconds": 5.0,
+        "endpoints": {
+          "block": {
+            "completed": 15,
+            "completed_per_second": 0.5,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 15,
+            "offered_per_second": 0.5,
+            "p50_ms": 4.600555,
+            "p95_ms": 7.352637,
+            "p999_ms": 7.352637,
+            "p99_ms": 7.352637,
+            "partials": 0,
+            "status_counts": {
+              "200": 15
+            },
+            "successful_p95_ms": 7.352637,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "comment": {
+            "completed": 60,
+            "completed_per_second": 2.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 60,
+            "offered_per_second": 2.0,
+            "p50_ms": 6.268045,
+            "p95_ms": 11.334222,
+            "p999_ms": 17.702669,
+            "p99_ms": 17.702669,
+            "partials": 0,
+            "status_counts": {
+              "201": 60
+            },
+            "successful_p95_ms": 11.334222,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "continuation": {
+            "completed": 1201,
+            "completed_per_second": 40.03333333333333,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 5.481836,
+            "offered": 1201,
+            "offered_per_second": 40.03333333333333,
+            "p50_ms": 3.728797,
+            "p95_ms": 5.481836,
+            "p999_ms": 27.279551,
+            "p99_ms": 7.274633000000001,
+            "partials": 0,
+            "status_counts": {
+              "200": 1201
+            },
+            "successful_p95_ms": 5.481836,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "delete": {
+            "completed": 3,
+            "completed_per_second": 0.1,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 3,
+            "offered_per_second": 0.1,
+            "p50_ms": 6.644971999999999,
+            "p95_ms": 7.248754,
+            "p999_ms": 7.248754,
+            "p99_ms": 7.248754,
+            "partials": 0,
+            "status_counts": {
+              "200": 3
+            },
+            "successful_p95_ms": 7.248754,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "direct": {
+            "completed": 299,
+            "completed_per_second": 9.966666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 299,
+            "offered_per_second": 9.966666666666667,
+            "p50_ms": 2.878301,
+            "p95_ms": 4.6340129999999995,
+            "p999_ms": 31.311011,
+            "p99_ms": 5.8463009999999995,
+            "partials": 0,
+            "status_counts": {
+              "200": 299
+            },
+            "successful_p95_ms": 4.6340129999999995,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "follow": {
+            "completed": 60,
+            "completed_per_second": 2.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 60,
+            "offered_per_second": 2.0,
+            "p50_ms": 6.081974000000001,
+            "p95_ms": 8.656637,
+            "p999_ms": 14.921752000000001,
+            "p99_ms": 14.921752000000001,
+            "partials": 0,
+            "status_counts": {
+              "200": 60
+            },
+            "successful_p95_ms": 8.656637,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "home": {
+            "completed": 4799,
+            "completed_per_second": 159.96666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 5.941515,
+            "offered": 4799,
+            "offered_per_second": 159.96666666666667,
+            "p50_ms": 3.567176,
+            "p95_ms": 5.941515,
+            "p999_ms": 34.11467199999999,
+            "p99_ms": 10.222677999999998,
+            "partials": 0,
+            "status_counts": {
+              "200": 4799
+            },
+            "successful_p95_ms": 5.941515,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "like": {
+            "completed": 1500,
+            "completed_per_second": 50.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 1500,
+            "offered_per_second": 50.0,
+            "p50_ms": 3.1375539999999997,
+            "p95_ms": 5.981848,
+            "p999_ms": 51.066010999999996,
+            "p99_ms": 13.339919000000002,
+            "partials": 0,
+            "status_counts": {
+              "200": 1500
+            },
+            "successful_p95_ms": 5.981848,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "timeline": {
+            "completed": 299,
+            "completed_per_second": 9.966666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 6.277213,
+            "offered": 299,
+            "offered_per_second": 9.966666666666667,
+            "p50_ms": 3.49147,
+            "p95_ms": 6.277213,
+            "p999_ms": 13.440544000000001,
+            "p99_ms": 9.194806,
+            "partials": 0,
+            "status_counts": {
+              "200": 299
+            },
+            "successful_p95_ms": 6.277213,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          }
+        },
+        "expected_freshness_samples": 1590,
+        "expected_post_visibility_samples": 60,
+        "freshness_cohort": "originating offered arrivals in measurement window; drain completions remain in population",
+        "max_schedule_delay_ms": 5.374544,
+        "measure_seconds": 30.0,
+        "multiplier": 1.0,
+        "profile": "probe",
+        "run": 0,
+        "shard_tails": [
+          {
+            "actor_owner_shard": 0,
+            "p99_ms": 10.227343999999999
+          },
+          {
+            "actor_owner_shard": 1,
+            "p99_ms": 12.033883000000001
+          },
+          {
+            "actor_owner_shard": 2,
+            "p99_ms": 10.466961
+          },
+          {
+            "actor_owner_shard": 3,
+            "p99_ms": 9.08364
+          }
+        ],
+        "warm_seconds": 5.0
+      }
+    },
+    "runs/record-0237-probe-m1/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0237-probe-m1",
+        "kind": "probe",
+        "status": "ok",
+        "host_load_1m": 4.271484375,
+        "vm_cpu_sha256_mbps": 3089,
+        "log_error_lines": {},
+        "reason": null,
+        "elapsed_seconds": 55.9
+      }
+    },
+    "runs/record-0237-probe-m1/probe-summary": {
+      "category": "probe",
+      "result": {
+        "errors": 0,
+        "multiplier": 1.0,
+        "requests": 8296,
+        "seconds": 30.0,
+        "service_cpu": {
+          "api": {
+            "cores": 0.13077270553374232,
+            "throttled_fraction": 0.0
+          },
+          "control": {
+            "cores": 0.02473729084162148,
+            "throttled_fraction": 0.03162055335968379
+          },
+          "media": {
+            "cores": 0.0025013051511542264,
+            "throttled_fraction": 0.5
+          },
+          "pooler": {
+            "cores": 0.005890727317631392,
+            "throttled_fraction": 0.0
+          },
+          "shard0": {
+            "cores": 0.2309441912836752,
+            "throttled_fraction": 0.006688963210702341
+          },
+          "shard1": {
+            "cores": 0.21887138848121737,
+            "throttled_fraction": 0.003367003367003367
+          },
+          "shard2": {
+            "cores": 0.21954087653909118,
+            "throttled_fraction": 0.006711409395973154
+          },
+          "shard3": {
+            "cores": 0.22398257260363258,
+            "throttled_fraction": 0.003367003367003367
+          },
+          "worker0": {
+            "cores": 0.021430384778425456,
+            "throttled_fraction": 0.047619047619047616
+          },
+          "worker1": {
+            "cores": 0.021209062516911695,
+            "throttled_fraction": 0.05460750853242321
+          },
+          "worker2": {
+            "cores": 0.021782837281587544,
+            "throttled_fraction": 0.053691275167785234
+          },
+          "worker3": {
+            "cores": 0.021358002231687614,
+            "throttled_fraction": 0.04452054794520548
+          }
+        },
+        "statuses": {
+          "200": 8176,
+          "201": 120
+        }
+      }
+    },
+    "runs/record-0238-preflight-laptop-v4-quick/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0238-preflight-laptop-v4-quick",
+        "kind": "preflight",
+        "status": "ok",
+        "host_load_1m": 4.6552734375,
+        "reason": null,
+        "elapsed_seconds": 3.6
+      }
+    },
+    "runs/record-0239-acceptance/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0239-acceptance",
+        "kind": "acceptance",
+        "status": "ok",
+        "host_load_1m": 2.646484375,
+        "log_error_lines": {
+          "shard0": {
+            "error": 1
+          },
+          "shard2": {
+            "error": 1
+          },
+          "shard3": {
+            "error": 1
+          }
+        },
+        "reason": null,
+        "elapsed_seconds": 11.3,
+        "suites": {
+          "api-acceptance": "pass",
+          "paging-acceptance": "pass",
+          "api-contract-acceptance": "pass"
+        },
+        "note": "the suites change the dataset; the next `make run` reseeds"
+      }
+    },
+    "runs/record-0240-reseed-laptop-v4/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0240-reseed-laptop-v4",
+        "kind": "reseed",
+        "status": "ok",
+        "host_load_1m": 4.05029296875,
+        "reason": null,
+        "elapsed_seconds": 81.1
+      }
+    },
+    "runs/record-0241-probe-m1/benchmark-probe-0": {
+      "category": "benchmark",
+      "result": {
+        "acceptance_pending": [
+          "verified standard M1 VM allocation and host swap/pressure",
+          "independent actual run gate audit"
+        ],
+        "candidate_amplification": {
+          "available": true,
+          "candidates_per_returned_item": 1.0000108463006885,
+          "examined": 276595,
+          "excluded_failed_home_feed_attempts": 0,
+          "malformed_successful_pages": 0,
+          "returned": 276592,
+          "scope": "Measured offered-arrival cohort; successful HTTP200 home and continuation feed pages, including partial pages. Logical consumed candidates, not physical SQL rows fetched. Numerator and denominator use identical pages; failures excluded and missing/malformed metadata invalidates aggregate.",
+          "successful_home_feed_pages": 6000
+        },
+        "capacity_valid": false,
+        "cohorts": {
+          "author_10k_100k": {
+            "attempts": 7,
+            "errors": 0,
+            "p95_ms": 17.313009
+          },
+          "author_1k_10k": {
+            "attempts": 50,
+            "errors": 0,
+            "p95_ms": 12.855300999999999
+          },
+          "author_gt100k": {
+            "attempts": 0,
+            "errors": 0,
+            "p95_ms": null
+          },
+          "author_lt1k": {
+            "attempts": 8239,
+            "errors": 0,
+            "p95_ms": 6.402964000000001
+          },
+          "viewer_0_50": {
+            "attempts": 5266,
+            "errors": 0,
+            "p95_ms": 6.131678
+          },
+          "viewer_501_5000": {
+            "attempts": 30,
+            "errors": 0,
+            "p95_ms": 20.571588
+          },
+          "viewer_51_500": {
+            "attempts": 3000,
+            "errors": 0,
+            "p95_ms": 6.761796
+          }
+        },
+        "drain_seconds": 5.0,
+        "endpoints": {
+          "block": {
+            "completed": 15,
+            "completed_per_second": 0.5,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 15,
+            "offered_per_second": 0.5,
+            "p50_ms": 5.435836,
+            "p95_ms": 11.7863,
+            "p999_ms": 11.7863,
+            "p99_ms": 11.7863,
+            "partials": 0,
+            "status_counts": {
+              "200": 15
+            },
+            "successful_p95_ms": 11.7863,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "comment": {
+            "completed": 60,
+            "completed_per_second": 2.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 60,
+            "offered_per_second": 2.0,
+            "p50_ms": 5.644632,
+            "p95_ms": 10.575884,
+            "p999_ms": 65.815425,
+            "p99_ms": 65.815425,
+            "partials": 0,
+            "status_counts": {
+              "201": 60
+            },
+            "successful_p95_ms": 10.575884,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "continuation": {
+            "completed": 1201,
+            "completed_per_second": 40.03333333333333,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 5.646839,
+            "offered": 1201,
+            "offered_per_second": 40.03333333333333,
+            "p50_ms": 3.210173,
+            "p95_ms": 5.646839,
+            "p999_ms": 54.058837000000004,
+            "p99_ms": 20.568139999999996,
+            "partials": 0,
+            "status_counts": {
+              "200": 1201
+            },
+            "successful_p95_ms": 5.646839,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "delete": {
+            "completed": 3,
+            "completed_per_second": 0.1,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 3,
+            "offered_per_second": 0.1,
+            "p50_ms": 7.039013,
+            "p95_ms": 10.529882999999998,
+            "p999_ms": 10.529882999999998,
+            "p99_ms": 10.529882999999998,
+            "partials": 0,
+            "status_counts": {
+              "200": 3
+            },
+            "successful_p95_ms": 10.529882999999998,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "direct": {
+            "completed": 299,
+            "completed_per_second": 9.966666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 299,
+            "offered_per_second": 9.966666666666667,
+            "p50_ms": 2.403846,
+            "p95_ms": 4.286135,
+            "p999_ms": 48.732254,
+            "p99_ms": 22.400847,
+            "partials": 0,
+            "status_counts": {
+              "200": 299
+            },
+            "successful_p95_ms": 4.286135,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "follow": {
+            "completed": 60,
+            "completed_per_second": 2.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 60,
+            "offered_per_second": 2.0,
+            "p50_ms": 5.409045,
+            "p95_ms": 30.998044,
+            "p999_ms": 50.757507999999994,
+            "p99_ms": 50.757507999999994,
+            "partials": 0,
+            "status_counts": {
+              "200": 60
+            },
+            "successful_p95_ms": 30.998044,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "home": {
+            "completed": 4799,
+            "completed_per_second": 159.96666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 6.366882,
+            "offered": 4799,
+            "offered_per_second": 159.96666666666667,
+            "p50_ms": 3.5568799999999996,
+            "p95_ms": 6.366882,
+            "p999_ms": 81.96883799999999,
+            "p99_ms": 28.179471999999997,
+            "partials": 0,
+            "status_counts": {
+              "200": 4799
+            },
+            "successful_p95_ms": 6.366882,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "like": {
+            "completed": 1500,
+            "completed_per_second": 50.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 1500,
+            "offered_per_second": 50.0,
+            "p50_ms": 2.561049,
+            "p95_ms": 5.8957109999999995,
+            "p999_ms": 87.39467099999999,
+            "p99_ms": 37.099047999999996,
+            "partials": 0,
+            "status_counts": {
+              "200": 1500
+            },
+            "successful_p95_ms": 5.8957109999999995,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "timeline": {
+            "completed": 299,
+            "completed_per_second": 9.966666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 6.732173,
+            "offered": 299,
+            "offered_per_second": 9.966666666666667,
+            "p50_ms": 2.837433,
+            "p95_ms": 6.732173,
+            "p999_ms": 35.23184,
+            "p99_ms": 20.404092,
+            "partials": 0,
+            "status_counts": {
+              "200": 299
+            },
+            "successful_p95_ms": 6.732173,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          }
+        },
+        "expected_freshness_samples": 1590,
+        "expected_post_visibility_samples": 60,
+        "freshness_cohort": "originating offered arrivals in measurement window; drain completions remain in population",
+        "max_schedule_delay_ms": 17.32084,
+        "measure_seconds": 30.0,
+        "multiplier": 1.0,
+        "profile": "probe",
+        "run": 0,
+        "shard_tails": [
+          {
+            "actor_owner_shard": 0,
+            "p99_ms": 26.791846
+          },
+          {
+            "actor_owner_shard": 1,
+            "p99_ms": 15.968504000000001
+          },
+          {
+            "actor_owner_shard": 2,
+            "p99_ms": 35.253429999999994
+          },
+          {
+            "actor_owner_shard": 3,
+            "p99_ms": 23.654593000000002
+          }
+        ],
+        "warm_seconds": 5.0
+      }
+    },
+    "runs/record-0241-probe-m1/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0241-probe-m1",
+        "kind": "probe",
+        "status": "ok",
+        "host_load_1m": 4.369140625,
+        "vm_cpu_sha256_mbps": 3087,
+        "log_error_lines": {},
+        "reason": null,
+        "elapsed_seconds": 56.3
+      }
+    },
+    "runs/record-0241-probe-m1/probe-summary": {
+      "category": "probe",
+      "result": {
+        "errors": 0,
+        "multiplier": 1.0,
+        "requests": 8296,
+        "seconds": 30.0,
+        "service_cpu": {
+          "api": {
+            "cores": 0.1446533702478964,
+            "throttled_fraction": 0.0
+          },
+          "control": {
+            "cores": 0.026033241046727787,
+            "throttled_fraction": 0.045283018867924525
+          },
+          "media": {
+            "cores": 0.0023249178007238034,
+            "throttled_fraction": 0.5294117647058824
+          },
+          "pooler": {
+            "cores": 0.006301686257434279,
+            "throttled_fraction": 0.0
+          },
+          "shard0": {
+            "cores": 0.2555238887373588,
+            "throttled_fraction": 0.0034482758620689655
+          },
+          "shard1": {
+            "cores": 0.24601586416961796,
+            "throttled_fraction": 0.0034482758620689655
+          },
+          "shard2": {
+            "cores": 0.24034228168137314,
+            "throttled_fraction": 0.0034482758620689655
+          },
+          "shard3": {
+            "cores": 0.2433809757753107,
+            "throttled_fraction": 0.0
+          },
+          "worker0": {
+            "cores": 0.02377217123928172,
+            "throttled_fraction": 0.05244755244755245
+          },
+          "worker1": {
+            "cores": 0.022863461419462675,
+            "throttled_fraction": 0.0636042402826855
+          },
+          "worker2": {
+            "cores": 0.02276433446998597,
+            "throttled_fraction": 0.04195804195804196
+          },
+          "worker3": {
+            "cores": 0.022253135477220565,
+            "throttled_fraction": 0.05964912280701754
+          }
+        },
+        "statuses": {
+          "200": 8176,
+          "201": 120
+        }
+      }
+    },
+    "runs/record-0242-probe-m2/benchmark-probe-0": {
+      "category": "benchmark",
+      "result": {
+        "acceptance_pending": [
+          "verified standard M1 VM allocation and host swap/pressure",
+          "independent actual run gate audit"
+        ],
+        "candidate_amplification": {
+          "available": true,
+          "candidates_per_returned_item": 1.00004712791604,
+          "examined": 551716,
+          "excluded_failed_home_feed_attempts": 0,
+          "malformed_successful_pages": 0,
+          "returned": 551690,
+          "scope": "Measured offered-arrival cohort; successful HTTP200 home and continuation feed pages, including partial pages. Logical consumed candidates, not physical SQL rows fetched. Numerator and denominator use identical pages; failures excluded and missing/malformed metadata invalidates aggregate.",
+          "successful_home_feed_pages": 12000
+        },
+        "capacity_valid": false,
+        "cohorts": {
+          "author_10k_100k": {
+            "attempts": 9,
+            "errors": 0,
+            "p95_ms": 6.397086
+          },
+          "author_1k_10k": {
+            "attempts": 104,
+            "errors": 0,
+            "p95_ms": 5.836513
+          },
+          "author_gt100k": {
+            "attempts": 0,
+            "errors": 0,
+            "p95_ms": null
+          },
+          "author_lt1k": {
+            "attempts": 16480,
+            "errors": 0,
+            "p95_ms": 6.546887
+          },
+          "viewer_0_50": {
+            "attempts": 10655,
+            "errors": 0,
+            "p95_ms": 6.340598999999999
+          },
+          "viewer_501_5000": {
+            "attempts": 67,
+            "errors": 0,
+            "p95_ms": 8.498045000000001
+          },
+          "viewer_51_500": {
+            "attempts": 5871,
+            "errors": 0,
+            "p95_ms": 6.815261000000001
+          }
+        },
+        "drain_seconds": 5.0,
+        "endpoints": {
+          "block": {
+            "completed": 30,
+            "completed_per_second": 1.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 30,
+            "offered_per_second": 1.0,
+            "p50_ms": 5.529262,
+            "p95_ms": 9.466802,
+            "p999_ms": 23.243252,
+            "p99_ms": 23.243252,
+            "partials": 0,
+            "status_counts": {
+              "200": 30
+            },
+            "successful_p95_ms": 9.466802,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "comment": {
+            "completed": 120,
+            "completed_per_second": 4.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 120,
+            "offered_per_second": 4.0,
+            "p50_ms": 5.732214,
+            "p95_ms": 9.355673000000001,
+            "p999_ms": 75.92205100000001,
+            "p99_ms": 29.992251999999997,
+            "partials": 0,
+            "status_counts": {
+              "201": 120
+            },
+            "successful_p95_ms": 9.355673000000001,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "continuation": {
+            "completed": 2401,
+            "completed_per_second": 80.03333333333333,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 6.195805,
+            "offered": 2401,
+            "offered_per_second": 80.03333333333333,
+            "p50_ms": 3.350509,
+            "p95_ms": 6.195805,
+            "p999_ms": 62.705178000000004,
+            "p99_ms": 24.852849,
+            "partials": 0,
+            "status_counts": {
+              "200": 2401
+            },
+            "successful_p95_ms": 6.195805,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "delete": {
+            "completed": 6,
+            "completed_per_second": 0.2,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 6,
+            "offered_per_second": 0.2,
+            "p50_ms": 6.1918370000000005,
+            "p95_ms": 7.748673,
+            "p999_ms": 7.748673,
+            "p99_ms": 7.748673,
+            "partials": 0,
+            "status_counts": {
+              "200": 6
+            },
+            "successful_p95_ms": 7.748673,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "direct": {
+            "completed": 599,
+            "completed_per_second": 19.966666666666665,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 599,
+            "offered_per_second": 19.966666666666665,
+            "p50_ms": 2.565466,
+            "p95_ms": 4.4861699999999995,
+            "p999_ms": 84.70922,
+            "p99_ms": 15.994765000000001,
+            "partials": 0,
+            "status_counts": {
+              "200": 599
+            },
+            "successful_p95_ms": 4.4861699999999995,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "follow": {
+            "completed": 120,
+            "completed_per_second": 4.0,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 120,
+            "offered_per_second": 4.0,
+            "p50_ms": 5.530171,
+            "p95_ms": 9.191131,
+            "p999_ms": 78.674926,
+            "p99_ms": 27.41271,
+            "partials": 0,
+            "status_counts": {
+              "200": 120
+            },
+            "successful_p95_ms": 9.191131,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "home": {
+            "completed": 9599,
+            "completed_per_second": 319.96666666666664,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 6.223468,
+            "offered": 9599,
+            "offered_per_second": 319.96666666666664,
+            "p50_ms": 3.055051,
+            "p95_ms": 6.223468,
+            "p999_ms": 86.942592,
+            "p99_ms": 29.673633999999996,
+            "partials": 0,
+            "status_counts": {
+              "200": 9599
+            },
+            "successful_p95_ms": 6.223468,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "like": {
+            "completed": 2999,
+            "completed_per_second": 99.96666666666667,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": null,
+            "offered": 2999,
+            "offered_per_second": 99.96666666666667,
+            "p50_ms": 2.952515,
+            "p95_ms": 7.202461,
+            "p999_ms": 106.017884,
+            "p99_ms": 57.388847999999996,
+            "partials": 0,
+            "status_counts": {
+              "200": 2999
+            },
+            "successful_p95_ms": 7.202461,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          },
+          "timeline": {
+            "completed": 599,
+            "completed_per_second": 19.966666666666665,
+            "cursor_resets": 0,
+            "errors": 0,
+            "full_page_p95_ms": 6.601890000000001,
+            "offered": 599,
+            "offered_per_second": 19.966666666666665,
+            "p50_ms": 3.1722520000000003,
+            "p95_ms": 6.601890000000001,
+            "p999_ms": 85.41705300000001,
+            "p99_ms": 25.885092999999998,
+            "partials": 0,
+            "status_counts": {
+              "200": 599
+            },
+            "successful_p95_ms": 6.601890000000001,
+            "timeouts": 0,
+            "unavailable_continuations": 0
+          }
+        },
+        "expected_freshness_samples": 3179,
+        "expected_post_visibility_samples": 120,
+        "freshness_cohort": "originating offered arrivals in measurement window; drain completions remain in population",
+        "max_schedule_delay_ms": 7.966213,
+        "measure_seconds": 30.0,
+        "multiplier": 2.0,
+        "profile": "probe",
+        "run": 0,
+        "shard_tails": [
+          {
+            "actor_owner_shard": 0,
+            "p99_ms": 31.393599000000002
+          },
+          {
+            "actor_owner_shard": 1,
+            "p99_ms": 34.276723000000004
+          },
+          {
+            "actor_owner_shard": 2,
+            "p99_ms": 31.638265
+          },
+          {
+            "actor_owner_shard": 3,
+            "p99_ms": 25.735722999999997
+          }
+        ],
+        "warm_seconds": 5.0
+      }
+    },
+    "runs/record-0242-probe-m2/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0242-probe-m2",
+        "kind": "probe",
+        "status": "ok",
+        "host_load_1m": 3.37548828125,
+        "vm_cpu_sha256_mbps": 3095,
+        "log_error_lines": {},
+        "reason": null,
+        "elapsed_seconds": 55.9
+      }
+    },
+    "runs/record-0242-probe-m2/probe-summary": {
+      "category": "probe",
+      "result": {
+        "errors": 0,
+        "multiplier": 2.0,
+        "requests": 16593,
+        "seconds": 30.0,
+        "service_cpu": {
+          "api": {
+            "cores": 0.24427113325535715,
+            "throttled_fraction": 0.0
+          },
+          "control": {
+            "cores": 0.025697886890862696,
+            "throttled_fraction": 0.033962264150943396
+          },
+          "media": {
+            "cores": 0.0025673297525662746,
+            "throttled_fraction": 0.5714285714285714
+          },
+          "pooler": {
+            "cores": 0.006370956228397273,
+            "throttled_fraction": 0.0
+          },
+          "shard0": {
+            "cores": 0.402987346644604,
+            "throttled_fraction": 0.0
+          },
+          "shard1": {
+            "cores": 0.38439971783598337,
+            "throttled_fraction": 0.0
+          },
+          "shard2": {
+            "cores": 0.3778114233474317,
+            "throttled_fraction": 0.0
+          },
+          "shard3": {
+            "cores": 0.38553034581454587,
+            "throttled_fraction": 0.0
+          },
+          "worker0": {
+            "cores": 0.03355651695745095,
+            "throttled_fraction": 0.06228373702422145
+          },
+          "worker1": {
+            "cores": 0.03251196900068232,
+            "throttled_fraction": 0.07241379310344828
+          },
+          "worker2": {
+            "cores": 0.033816308946302574,
+            "throttled_fraction": 0.06551724137931035
+          },
+          "worker3": {
+            "cores": 0.03404706272267404,
+            "throttled_fraction": 0.0896551724137931
+          }
+        },
+        "statuses": {
+          "200": 16353,
+          "201": 240
+        }
+      }
+    },
+    "runs/record-0243-preflight-laptop-v4-quick/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0243-preflight-laptop-v4-quick",
+        "kind": "preflight",
+        "status": "ok",
+        "host_load_1m": 2.87158203125,
+        "reason": null,
+        "elapsed_seconds": 3.6
+      }
+    },
+    "runs/record-0245-preflight-laptop-v4-quick/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0245-preflight-laptop-v4-quick",
+        "kind": "preflight",
+        "status": "ok",
+        "host_load_1m": 4.1279296875,
+        "reason": null,
+        "elapsed_seconds": 3.7
+      }
+    },
+    "runs/record-0247-preflight-laptop-v4-quick/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0247-preflight-laptop-v4-quick",
+        "kind": "preflight",
+        "status": "ok",
+        "host_load_1m": 3.2646484375,
+        "reason": null,
+        "elapsed_seconds": 3.6
+      }
+    },
+    "runs/record-0248-run-laptop-v4-quick-m1/gates-laptop-v4-quick-0": {
+      "category": "acceptance_gates",
+      "result": {
+        "backlog": [
+          {
+            "nonpositive_growth": false,
+            "shard": 0,
+            "stages": [
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.0,
+                "nonpositive_growth": true,
+                "peak": 0.0,
+                "stage": "pending_jobs"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": -0.00035062664805435854,
+                "nonpositive_growth": true,
+                "peak": 1.0,
+                "stage": "capture_unjournalled"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.004721589568751357,
+                "nonpositive_growth": false,
+                "peak": 12.0,
+                "stage": "relay_backlog"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.0,
+                "nonpositive_growth": true,
+                "peak": 0.0,
+                "stage": "unapplied_receipts"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.0,
+                "nonpositive_growth": true,
+                "peak": 0.0,
+                "stage": "unapplied_counter_receipts"
+              }
+            ]
+          },
+          {
+            "nonpositive_growth": false,
+            "shard": 1,
+            "stages": [
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.0,
+                "nonpositive_growth": true,
+                "peak": 0.0,
+                "stage": "pending_jobs"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.0,
+                "nonpositive_growth": true,
+                "peak": 0.0,
+                "stage": "capture_unjournalled"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 2.8170075473624515e-05,
+                "nonpositive_growth": false,
+                "peak": 4.0,
+                "stage": "relay_backlog"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.0,
+                "nonpositive_growth": true,
+                "peak": 0.0,
+                "stage": "unapplied_receipts"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.0,
+                "nonpositive_growth": true,
+                "peak": 0.0,
+                "stage": "unapplied_counter_receipts"
+              }
+            ]
+          },
+          {
+            "nonpositive_growth": false,
+            "shard": 2,
+            "stages": [
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.00025342545595877756,
+                "nonpositive_growth": false,
+                "peak": 1.0,
+                "stage": "pending_jobs"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.0005797516496929338,
+                "nonpositive_growth": false,
+                "peak": 2.0,
+                "stage": "capture_unjournalled"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": -0.00195768985626457,
+                "nonpositive_growth": true,
+                "peak": 24.0,
+                "stage": "relay_backlog"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.0005068509119175551,
+                "nonpositive_growth": false,
+                "peak": 2.0,
+                "stage": "unapplied_receipts"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.0,
+                "nonpositive_growth": true,
+                "peak": 0.0,
+                "stage": "unapplied_counter_receipts"
+              }
+            ]
+          },
+          {
+            "nonpositive_growth": false,
+            "shard": 3,
+            "stages": [
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.0,
+                "nonpositive_growth": true,
+                "peak": 0.0,
+                "stage": "pending_jobs"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.0003922973370576076,
+                "nonpositive_growth": false,
+                "peak": 1.0,
+                "stage": "capture_unjournalled"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.004582918467193023,
+                "nonpositive_growth": false,
+                "peak": 16.0,
+                "stage": "relay_backlog"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.0,
+                "nonpositive_growth": true,
+                "peak": 0.0,
+                "stage": "unapplied_receipts"
+              },
+              {
+                "complete": true,
+                "least_squares_backlog_per_second": 0.0,
+                "nonpositive_growth": true,
+                "peak": 0.0,
+                "stage": "unapplied_counter_receipts"
+              }
+            ]
+          }
+        ],
+        "backlog_method": "separate per-shard/per-stage slopes for uncaptured authority events, relay gap, feed gap, counter gap and jobs; all stages must be nonpositive and complete; aggregate cancellation cannot pass",
+        "capacity_invalid_reasons": [
+          "M1 VM allocation and host swap/pressure evidence are not verified by this process",
+          "All service OOM and generator saturation evidence must be independently audited; RSS is available only when the instrumented process reports it"
+        ],
+        "capacity_valid": false,
+        "cohort_method": "originating offered arrivals in the recorded measurement window; slow drain completions retained; unknown cohort or incomplete coverage cannot pass",
+        "gates": {
+          "all_observed_gates_pass": false,
+          "bounded_backlog": {
+            "pass": false
+          },
+          "collector_quality": {
+            "actual_records": 120,
+            "declared_maximum_boundary_gap_seconds": 2,
+            "declared_maximum_gap_seconds": 2,
+            "expected_nominal_records": 120,
+            "first_sample_delay_seconds": 0.710021,
+            "gap_p95_seconds": 1.001306,
+            "invalid_timestamps": 0,
+            "last_sample_to_end_seconds": 0.261704,
+            "maximum_gap_seconds": 1.002696,
+            "method": "UTC measurement window; gap and boundary tolerance disclosed; no assumption nominal tick equals actual cadence",
+            "nominal_interval_seconds": 1,
+            "pass": true
+          },
+          "counter_p99_ms": {
+            "limit": 2000.0,
+            "observed": 141.54,
+            "pass": true
+          },
+          "error_rate": {
+            "limit": 0.001,
+            "observed": 0.0,
+            "pass": true
+          },
+          "full_feed_p95_ms": {
+            "limit": 250.0,
+            "observed": 5.241193000000001,
+            "pass": true
+          },
+          "generator_no_oom": {
+            "pass": true
+          },
+          "generator_no_throttling": {
+            "pass": false
+          },
+          "no_dead_jobs": {
+            "pass": true
+          },
+          "partial_feed_rate": {
+            "limit": 0.001,
+            "observed": 0.0,
+            "pass": true
+          },
+          "post_create_p95_ms": {
+            "limit": 100.0,
+            "observed": 7.053896999999999,
+            "pass": true
+          },
+          "post_retrieval_visibility": {
+            "pass": true,
+            "samples": 240
+          },
+          "push_final_recipient_p99_ms": {
+            "limit": 5000.0,
+            "observed": 256.65,
+            "pass": true
+          },
+          "sample_completion": {
+            "pass": true
+          },
+          "sample_coverage": {
+            "completed_unique_requests": 6359,
+            "expected": 6359,
+            "missing_commit_identity": 0,
+            "pass": true,
+            "unknown_cohort_records": 0
+          }
+        },
+        "generator_average_cpu_fraction_of_cap": 0.14570392045888614,
+        "generator_average_cpu_headroom_fraction": 0.8542960795411139,
+        "generator_cpu_seconds_delta": 15.739821,
+        "generator_oom_kills_delta": 0,
+        "generator_throttled_periods_delta": 3,
+        "generator_throttling_invalidates_capacity": true,
+        "measured_pending_samples": 0,
+        "missing_evidence": [
+          "host memory pressure/swap during measurement",
+          "variant randomized comparison order when comparing implementations",
+          "RPC/refill/block counters are separately reported in service_evidence; missing or incomplete deltas remain unavailable",
+          "per-post physical-row and canonical-envelope ratios are post-drain observations; network framing/retries are not per-recipient attributed",
+          "counter contention attribution",
+          "PostgreSQL process-tree RSS and pooler process RSS; query backend status and cgroup memory are distinct"
+        ],
+        "resource_series_complete": true,
+        "sampling_overhead": "same capped bench container: one-second SQL/cgroup collector plus visibility and completion observer; included in generator CPU",
+        "wal": [
+          {
+            "measurement_wal_bytes": 41936880.0,
+            "shard": 0
+          },
+          {
+            "measurement_wal_bytes": 40775352.0,
+            "shard": 1
+          },
+          {
+            "measurement_wal_bytes": 46853504.0,
+            "shard": 2
+          },
+          {
+            "measurement_wal_bytes": 42671528.0,
+            "shard": 3
+          }
+        ]
+      }
+    },
+    "runs/record-0248-run-laptop-v4-quick-m1/history-oracle-laptop-v4-quick-0": {
+      "category": "correctness",
+      "result": {
+        "limitations": [
+          "non-overlap live visibility assertions are a separate temporal history check"
+        ],
+        "pass": true,
+        "applied_unique_mutations": 8490,
+        "failed_attempts": 2,
+        "model": "independent-version-replay-v1"
+      }
+    },
+    "runs/record-0248-run-laptop-v4-quick-m1/live-history-laptop-v4-quick-0": {
+      "category": "correctness",
+      "result": {
+        "pass": true,
+        "feed_pages": 29999,
+        "ordering": "completed response before request start; overlapping calls not totally ordered",
+        "returned_items_checked": 1379756
+      }
+    },
+    "runs/record-0248-run-laptop-v4-quick-m1/oracle-laptop-v4-quick-0": {
+      "category": "correctness",
+      "result": {
+        "api_pages": 1912,
+        "concurrency": 4,
+        "eligible_push_items": 10524789,
+        "global_offline_count_scope": "all authority-derived active-like components and all owned viewer PUSH candidates",
+        "independent_model": "hash-set-reference-v1",
+        "limitations": [
+          "Temporal live histories and comment-thread semantics use separate acceptance suites"
+        ],
+        "offline_checked_viewers": 50000,
+        "pass": true,
+        "scope": "sampled all-page TLS API feeds/bodies/membership/counts plus exhaustive global offline PUSH candidates/counts",
+        "tls_checked_viewers": 300,
+        "tls_selected_viewers": 300,
+        "transient_retries": 0,
+        "viewers": 50000
+      }
+    },
+    "runs/record-0248-run-laptop-v4-quick-m1/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0248-run-laptop-v4-quick-m1",
+        "kind": "run",
+        "status": "completed",
+        "profile": "laptop-v4-quick",
+        "multiplier": 1.0,
+        "host_load_1m": 3.0634765625,
+        "vm_cpu_sha256_mbps": 3147,
+        "phase_limits": {
+          "reseed": 240,
+          "trace": 240,
+          "oracle": 180,
+          "finishing": 60
+        },
+        "total_limit": 540,
+        "log_expected_lines": {
+          "control": {
+            "fenced_overloaded": 125
+          },
+          "shard0": {
+            "cleanup_terminated": 1
+          },
+          "shard1": {
+            "cleanup_terminated": 1
+          },
+          "shard2": {
+            "cleanup_terminated": 1
+          },
+          "shard3": {
+            "cleanup_terminated": 1
+          }
+        },
+        "log_error_lines": {
+          "control": {
+            "error": 2,
+            "timeout": 2
+          }
+        },
+        "phase_seconds": {
+          "reseed": 73,
+          "trace": 182,
+          "oracle": 30
+        },
+        "reason": null,
+        "elapsed_seconds": 383.5,
+        "summary": {
+          "endpoints": {
+            "block": {
+              "offered": 60,
+              "errors": 0,
+              "p50_ms": 5.05983,
+              "p95_ms": 7.467619,
+              "status_counts": {
+                "200": 60
+              }
+            },
+            "comment": {
+              "offered": 240,
+              "errors": 0,
+              "p50_ms": 5.572604999999999,
+              "p95_ms": 8.220137999999999,
+              "status_counts": {
+                "201": 240
+              }
+            },
+            "continuation": {
+              "offered": 4799,
+              "errors": 0,
+              "p50_ms": 3.500805,
+              "p95_ms": 5.287587,
+              "status_counts": {
+                "200": 4799
+              }
+            },
+            "delete": {
+              "offered": 12,
+              "errors": 0,
+              "p50_ms": 5.708198,
+              "p95_ms": 6.911869,
+              "status_counts": {
+                "200": 12
+              }
+            },
+            "direct": {
+              "offered": 1201,
+              "errors": 0,
+              "p50_ms": 2.661383,
+              "p95_ms": 4.352227,
+              "status_counts": {
+                "200": 1201
+              }
+            },
+            "follow": {
+              "offered": 240,
+              "errors": 0,
+              "p50_ms": 5.3581330000000005,
+              "p95_ms": 7.524352,
+              "status_counts": {
+                "200": 240
+              }
+            },
+            "home": {
+              "offered": 19201,
+              "errors": 0,
+              "p50_ms": 3.2056519999999997,
+              "p95_ms": 5.224882,
+              "status_counts": {
+                "200": 19201
+              }
+            },
+            "like": {
+              "offered": 5999,
+              "errors": 0,
+              "p50_ms": 2.7092849999999995,
+              "p95_ms": 5.241732,
+              "status_counts": {
+                "200": 5999
+              }
+            },
+            "timeline": {
+              "offered": 1201,
+              "errors": 0,
+              "p50_ms": 3.2320239999999996,
+              "p95_ms": 5.893058999999999,
+              "status_counts": {
+                "200": 1201
+              }
+            }
+          },
+          "multiplier": 1.0,
+          "requests": 33193,
+          "errors": 0,
+          "error_rate": {
+            "observed": 0.0,
+            "limit": 0.001,
+            "pass": true
+          },
+          "partial_feed_rate": {
+            "observed": 0.0,
+            "limit": 0.001,
+            "pass": true
+          },
+          "full_feed_p95_ms": {
+            "observed": 5.241193000000001,
+            "limit": 250.0,
+            "pass": true
+          },
+          "post_create_p95_ms": {
+            "observed": 7.053896999999999,
+            "limit": 100.0,
+            "pass": true
+          },
+          "push_final_recipient_p99_ms": {
+            "observed": 256.65,
+            "limit": 5000.0,
+            "pass": true
+          },
+          "counter_p99_ms": {
+            "observed": 141.54,
+            "limit": 2000.0,
+            "pass": true
+          },
+          "bounded_backlog": false,
+          "positive_backlog_slopes": [
+            [
+              0,
+              "relay_backlog",
+              0.004721589568751357,
+              12.0
+            ],
+            [
+              1,
+              "relay_backlog",
+              2.8170075473624515e-05,
+              4.0
+            ],
+            [
+              2,
+              "pending_jobs",
+              0.00025342545595877756,
+              1.0
+            ],
+            [
+              2,
+              "capture_unjournalled",
+              0.0005797516496929338,
+              2.0
+            ],
+            [
+              2,
+              "unapplied_receipts",
+              0.0005068509119175551,
+              2.0
+            ],
+            [
+              3,
+              "capture_unjournalled",
+              0.0003922973370576076,
+              1.0
+            ],
+            [
+              3,
+              "relay_backlog",
+              0.004582918467193023,
+              16.0
+            ]
+          ],
+          "verdicts": {
+            "oracle": true,
+            "history-oracle": true,
+            "live-history": true
+          }
+        }
+      }
+    },
+    "runs/record-0248-run-laptop-v4-quick-m1/phases-laptop-v4-quick-0": {
+      "category": "phase_durations",
+      "result": {
+        "seconds": {
+          "oracle": 30.450396555,
+          "reseed": "[unspecified]",
+          "trace": 181.911528125
+        },
+        "total_seconds": 313.932637268
+      }
+    },
+    "runs/record-0248-run-laptop-v4-quick-m1/summary": {
+      "category": "run_summary",
+      "result": {
+        "endpoints": {
+          "block": {
+            "offered": 60,
+            "errors": 0,
+            "p50_ms": 5.05983,
+            "p95_ms": 7.467619,
+            "status_counts": {
+              "200": 60
+            }
+          },
+          "comment": {
+            "offered": 240,
+            "errors": 0,
+            "p50_ms": 5.572604999999999,
+            "p95_ms": 8.220137999999999,
+            "status_counts": {
+              "201": 240
+            }
+          },
+          "continuation": {
+            "offered": 4799,
+            "errors": 0,
+            "p50_ms": 3.500805,
+            "p95_ms": 5.287587,
+            "status_counts": {
+              "200": 4799
+            }
+          },
+          "delete": {
+            "offered": 12,
+            "errors": 0,
+            "p50_ms": 5.708198,
+            "p95_ms": 6.911869,
+            "status_counts": {
+              "200": 12
+            }
+          },
+          "direct": {
+            "offered": 1201,
+            "errors": 0,
+            "p50_ms": 2.661383,
+            "p95_ms": 4.352227,
+            "status_counts": {
+              "200": 1201
+            }
+          },
+          "follow": {
+            "offered": 240,
+            "errors": 0,
+            "p50_ms": 5.3581330000000005,
+            "p95_ms": 7.524352,
+            "status_counts": {
+              "200": 240
+            }
+          },
+          "home": {
+            "offered": 19201,
+            "errors": 0,
+            "p50_ms": 3.2056519999999997,
+            "p95_ms": 5.224882,
+            "status_counts": {
+              "200": 19201
+            }
+          },
+          "like": {
+            "offered": 5999,
+            "errors": 0,
+            "p50_ms": 2.7092849999999995,
+            "p95_ms": 5.241732,
+            "status_counts": {
+              "200": 5999
+            }
+          },
+          "timeline": {
+            "offered": 1201,
+            "errors": 0,
+            "p50_ms": 3.2320239999999996,
+            "p95_ms": 5.893058999999999,
+            "status_counts": {
+              "200": 1201
+            }
+          }
+        },
+        "multiplier": 1.0,
+        "requests": 33193,
+        "errors": 0,
+        "error_rate": {
+          "observed": 0.0,
+          "limit": 0.001,
+          "pass": true
+        },
+        "partial_feed_rate": {
+          "observed": 0.0,
+          "limit": 0.001,
+          "pass": true
+        },
+        "full_feed_p95_ms": {
+          "observed": 5.241193000000001,
+          "limit": 250.0,
+          "pass": true
+        },
+        "post_create_p95_ms": {
+          "observed": 7.053896999999999,
+          "limit": 100.0,
+          "pass": true
+        },
+        "push_final_recipient_p99_ms": {
+          "observed": 256.65,
+          "limit": 5000.0,
+          "pass": true
+        },
+        "counter_p99_ms": {
+          "observed": 141.54,
+          "limit": 2000.0,
+          "pass": true
+        },
+        "bounded_backlog": false,
+        "positive_backlog_slopes": [
+          [
+            0,
+            "relay_backlog",
+            0.004721589568751357,
+            12.0
+          ],
+          [
+            1,
+            "relay_backlog",
+            2.8170075473624515e-05,
+            4.0
+          ],
+          [
+            2,
+            "pending_jobs",
+            0.00025342545595877756,
+            1.0
+          ],
+          [
+            2,
+            "capture_unjournalled",
+            0.0005797516496929338,
+            2.0
+          ],
+          [
+            2,
+            "unapplied_receipts",
+            0.0005068509119175551,
+            2.0
+          ],
+          [
+            3,
+            "capture_unjournalled",
+            0.0003922973370576076,
+            1.0
+          ],
+          [
+            3,
+            "relay_backlog",
+            0.004582918467193023,
+            16.0
+          ]
+        ],
+        "verdicts": {
+          "oracle": true,
+          "history-oracle": true,
+          "live-history": true
+        }
+      }
+    },
+    "runs/record-0249-run-laptop-v4-quick-m2/history-oracle-laptop-v4-quick-0": {
+      "category": "correctness",
+      "result": {
+        "limitations": [
+          "non-overlap live visibility assertions are a separate temporal history check"
+        ],
+        "pass": true,
+        "applied_unique_mutations": 16778,
+        "failed_attempts": 994,
+        "model": "independent-version-replay-v1"
+      }
+    },
+    "runs/record-0249-run-laptop-v4-quick-m2/live-history-laptop-v4-quick-0": {
+      "category": "correctness",
+      "result": {
+        "pass": true,
+        "feed_pages": 59285,
+        "ordering": "completed response before request start; overlapping calls not totally ordered",
+        "returned_items_checked": 2723305
+      }
+    },
+    "runs/record-0249-run-laptop-v4-quick-m2/oracle-laptop-v4-quick-0": {
+      "category": "correctness",
+      "result": {
+        "api_pages": 1913,
+        "concurrency": 4,
+        "eligible_push_items": 10528819,
+        "global_offline_count_scope": "all authority-derived active-like components and all owned viewer PUSH candidates",
+        "independent_model": "hash-set-reference-v1",
+        "limitations": [
+          "Temporal live histories and comment-thread semantics use separate acceptance suites"
+        ],
+        "offline_checked_viewers": 50000,
+        "pass": true,
+        "scope": "sampled all-page TLS API feeds/bodies/membership/counts plus exhaustive global offline PUSH candidates/counts",
+        "tls_checked_viewers": 300,
+        "tls_selected_viewers": 300,
+        "transient_retries": 0,
+        "viewers": 50000
+      }
+    },
+    "runs/record-0249-run-laptop-v4-quick-m2/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0249-run-laptop-v4-quick-m2",
+        "kind": "run",
+        "status": "completed",
+        "profile": "laptop-v4-quick",
+        "multiplier": 2.0,
+        "host_load_1m": 5.19384765625,
+        "vm_cpu_sha256_mbps": 3180,
+        "phase_limits": {
+          "reseed": 240,
+          "trace": 240,
+          "oracle": 180,
+          "finishing": 60
+        },
+        "total_limit": 720,
+        "log_expected_lines": {
+          "control": {
+            "fenced_overloaded": 152
+          },
+          "shard0": {
+            "cleanup_terminated": 1
+          },
+          "shard1": {
+            "autovacuum_cancelled": 1,
+            "cleanup_terminated": 1
+          },
+          "shard2": {
+            "cleanup_terminated": 1
+          },
+          "shard3": {
+            "cleanup_terminated": 1
+          }
+        },
+        "log_error_lines": {},
+        "phase_seconds": {
+          "reseed": 75,
+          "trace": 182,
+          "oracle": 32
+        },
+        "reason": null,
+        "elapsed_seconds": 378.6,
+        "summary": {
+          "endpoints": {
+            "block": {
+              "offered": 120,
+              "errors": 1,
+              "p50_ms": 4.139957000000001,
+              "p95_ms": 7.048653,
+              "status_counts": {
+                "200": 119,
+                "429": 1
+              }
+            },
+            "comment": {
+              "offered": 480,
+              "errors": 4,
+              "p50_ms": 4.619444,
+              "p95_ms": 10.883399,
+              "status_counts": {
+                "201": 476,
+                "429": 4
+              }
+            },
+            "continuation": {
+              "offered": 9599,
+              "errors": 61,
+              "p50_ms": 3.030602,
+              "p95_ms": 5.300541,
+              "status_counts": {
+                "200": 9538,
+                "429": 61
+              }
+            },
+            "delete": {
+              "offered": 24,
+              "errors": 1,
+              "p50_ms": 4.544221,
+              "p95_ms": 5.98104,
+              "status_counts": {
+                "200": 23,
+                "429": 1
+              }
+            },
+            "direct": {
+              "offered": 2401,
+              "errors": 17,
+              "p50_ms": 1.730409,
+              "p95_ms": 3.605397,
+              "status_counts": {
+                "200": 2384,
+                "429": 17
+              }
+            },
+            "follow": {
+              "offered": 480,
+              "errors": 3,
+              "p50_ms": 4.401195,
+              "p95_ms": 10.714565,
+              "status_counts": {
+                "200": 477,
+                "429": 3
+              }
+            },
+            "home": {
+              "offered": 38401,
+              "errors": 235,
+              "p50_ms": 3.0854740000000005,
+              "p95_ms": 5.888647,
+              "status_counts": {
+                "200": 38166,
+                "429": 235
+              }
+            },
+            "like": {
+              "offered": 12000,
+              "errors": 74,
+              "p50_ms": 2.1267259999999997,
+              "p95_ms": 5.302141,
+              "status_counts": {
+                "200": 11926,
+                "429": 74
+              }
+            },
+            "timeline": {
+              "offered": 2401,
+              "errors": 15,
+              "p50_ms": 2.359635,
+              "p95_ms": 5.2158880000000005,
+              "status_counts": {
+                "200": 2386,
+                "429": 15
+              }
+            }
+          },
+          "multiplier": 2.0,
+          "requests": 66386,
+          "errors": 415,
+          "error_rate": {
+            "observed": 0.006251318048986232,
+            "limit": 0.001,
+            "pass": false
+          },
+          "partial_feed_rate": {
+            "observed": 0.0,
+            "limit": 0.001,
+            "pass": true
+          },
+          "full_feed_p95_ms": {
+            "observed": 5.515166000000001,
+            "limit": 250.0,
+            "pass": true
+          },
+          "post_create_p95_ms": {
+            "observed": 7.068233,
+            "limit": 100.0,
+            "pass": true
+          },
+          "push_final_recipient_p99_ms": {
+            "observed": 279.288,
+            "limit": 5000.0,
+            "pass": true
+          },
+          "counter_p99_ms": {
+            "observed": 178.708,
+            "limit": 2000.0,
+            "pass": true
+          },
+          "bounded_backlog": false,
+          "positive_backlog_slopes": [
+            [
+              0,
+              "capture_unjournalled",
+              0.00028467463799268093,
+              1.0
+            ],
+            [
+              1,
+              "capture_unjournalled",
+              0.0021699059511401777,
+              3.0
+            ],
+            [
+              1,
+              "relay_backlog",
+              0.017248337770101544,
+              28.0
+            ],
+            [
+              2,
+              "pending_jobs",
+              1.7367371839359215e-05,
+              1.0
+            ]
+          ],
+          "verdicts": {
+            "oracle": true,
+            "history-oracle": true,
+            "live-history": true
+          }
+        }
+      }
+    },
+    "runs/record-0249-run-laptop-v4-quick-m2/phases-laptop-v4-quick-0": {
+      "category": "phase_durations",
+      "result": {
+        "seconds": {
+          "oracle": 32.168152431,
+          "reseed": "[unspecified]",
+          "trace": 182.117637167
+        },
+        "total_seconds": 338.039873779
+      }
+    },
+    "runs/record-0249-run-laptop-v4-quick-m2/summary": {
+      "category": "run_summary",
+      "result": {
+        "endpoints": {
+          "block": {
+            "offered": 120,
+            "errors": 1,
+            "p50_ms": 4.139957000000001,
+            "p95_ms": 7.048653,
+            "status_counts": {
+              "200": 119,
+              "429": 1
+            }
+          },
+          "comment": {
+            "offered": 480,
+            "errors": 4,
+            "p50_ms": 4.619444,
+            "p95_ms": 10.883399,
+            "status_counts": {
+              "201": 476,
+              "429": 4
+            }
+          },
+          "continuation": {
+            "offered": 9599,
+            "errors": 61,
+            "p50_ms": 3.030602,
+            "p95_ms": 5.300541,
+            "status_counts": {
+              "200": 9538,
+              "429": 61
+            }
+          },
+          "delete": {
+            "offered": 24,
+            "errors": 1,
+            "p50_ms": 4.544221,
+            "p95_ms": 5.98104,
+            "status_counts": {
+              "200": 23,
+              "429": 1
+            }
+          },
+          "direct": {
+            "offered": 2401,
+            "errors": 17,
+            "p50_ms": 1.730409,
+            "p95_ms": 3.605397,
+            "status_counts": {
+              "200": 2384,
+              "429": 17
+            }
+          },
+          "follow": {
+            "offered": 480,
+            "errors": 3,
+            "p50_ms": 4.401195,
+            "p95_ms": 10.714565,
+            "status_counts": {
+              "200": 477,
+              "429": 3
+            }
+          },
+          "home": {
+            "offered": 38401,
+            "errors": 235,
+            "p50_ms": 3.0854740000000005,
+            "p95_ms": 5.888647,
+            "status_counts": {
+              "200": 38166,
+              "429": 235
+            }
+          },
+          "like": {
+            "offered": 12000,
+            "errors": 74,
+            "p50_ms": 2.1267259999999997,
+            "p95_ms": 5.302141,
+            "status_counts": {
+              "200": 11926,
+              "429": 74
+            }
+          },
+          "timeline": {
+            "offered": 2401,
+            "errors": 15,
+            "p50_ms": 2.359635,
+            "p95_ms": 5.2158880000000005,
+            "status_counts": {
+              "200": 2386,
+              "429": 15
+            }
+          }
+        },
+        "multiplier": 2.0,
+        "requests": 66386,
+        "errors": 415,
+        "error_rate": {
+          "observed": 0.006251318048986232,
+          "limit": 0.001,
+          "pass": false
+        },
+        "partial_feed_rate": {
+          "observed": 0.0,
+          "limit": 0.001,
+          "pass": true
+        },
+        "full_feed_p95_ms": {
+          "observed": 5.515166000000001,
+          "limit": 250.0,
+          "pass": true
+        },
+        "post_create_p95_ms": {
+          "observed": 7.068233,
+          "limit": 100.0,
+          "pass": true
+        },
+        "push_final_recipient_p99_ms": {
+          "observed": 279.288,
+          "limit": 5000.0,
+          "pass": true
+        },
+        "counter_p99_ms": {
+          "observed": 178.708,
+          "limit": 2000.0,
+          "pass": true
+        },
+        "bounded_backlog": false,
+        "positive_backlog_slopes": [
+          [
+            0,
+            "capture_unjournalled",
+            0.00028467463799268093,
+            1.0
+          ],
+          [
+            1,
+            "capture_unjournalled",
+            0.0021699059511401777,
+            3.0
+          ],
+          [
+            1,
+            "relay_backlog",
+            0.017248337770101544,
+            28.0
+          ],
+          [
+            2,
+            "pending_jobs",
+            1.7367371839359215e-05,
+            1.0
+          ]
+        ],
+        "verdicts": {
+          "oracle": true,
+          "history-oracle": true,
+          "live-history": true
+        }
+      }
+    },
+    "runs/record-0250-preflight-laptop-v4-quick/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0250-preflight-laptop-v4-quick",
+        "kind": "preflight",
+        "status": "ok",
+        "host_load_1m": 3.33935546875,
+        "reason": null,
+        "elapsed_seconds": 3.8
+      }
+    },
+    "runs/record-0252-reseed-laptop-v4/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0252-reseed-laptop-v4",
+        "kind": "reseed",
+        "status": "ok",
+        "host_load_1m": 3.70556640625,
+        "reason": null,
+        "elapsed_seconds": 79.1
+      }
+    },
+    "runs/record-0253-run-laptop-v4-quick-m2/history-oracle-laptop-v4-quick-0": {
+      "category": "correctness",
+      "result": {
+        "limitations": [
+          "non-overlap live visibility assertions are a separate temporal history check"
+        ],
+        "pass": true,
+        "applied_unique_mutations": 16980,
+        "failed_attempts": 5,
+        "model": "independent-version-replay-v1"
+      }
+    },
+    "runs/record-0253-run-laptop-v4-quick-m2/live-history-laptop-v4-quick-0": {
+      "category": "correctness",
+      "result": {
+        "pass": true,
+        "feed_pages": 59996,
+        "ordering": "completed response before request start; overlapping calls not totally ordered",
+        "returned_items_checked": 2754907
+      }
+    },
+    "runs/record-0253-run-laptop-v4-quick-m2/oracle-laptop-v4-quick-0": {
+      "category": "correctness",
+      "result": {
+        "api_pages": 1913,
+        "concurrency": 4,
+        "eligible_push_items": 10528824,
+        "global_offline_count_scope": "all authority-derived active-like components and all owned viewer PUSH candidates",
+        "independent_model": "hash-set-reference-v1",
+        "limitations": [
+          "Temporal live histories and comment-thread semantics use separate acceptance suites"
+        ],
+        "offline_checked_viewers": 50000,
+        "pass": true,
+        "scope": "sampled all-page TLS API feeds/bodies/membership/counts plus exhaustive global offline PUSH candidates/counts",
+        "tls_checked_viewers": 300,
+        "tls_selected_viewers": 300,
+        "transient_retries": 0,
+        "viewers": 50000
+      }
+    },
+    "runs/record-0253-run-laptop-v4-quick-m2/outcome": {
+      "category": "run_outcome",
+      "result": {
+        "id": "record-0253-run-laptop-v4-quick-m2",
+        "kind": "run",
+        "status": "completed",
+        "profile": "laptop-v4-quick",
+        "multiplier": 2.0,
+        "host_load_1m": 4.11669921875,
+        "vm_cpu_sha256_mbps": 3081,
+        "phase_limits": {
+          "reseed": 240,
+          "trace": 240,
+          "oracle": 180,
+          "finishing": 60
+        },
+        "total_limit": 720,
+        "log_expected_lines": {
+          "control": {
+            "fenced_overloaded": 150
+          },
+          "shard0": {
+            "cleanup_terminated": 1
+          },
+          "shard1": {
+            "cleanup_terminated": 1
+          },
+          "shard2": {
+            "cleanup_terminated": 1
+          },
+          "shard3": {
+            "cleanup_terminated": 1
+          }
+        },
+        "log_error_lines": {},
+        "phase_seconds": {
+          "reseed": 73,
+          "trace": 182,
+          "oracle": 30
+        },
+        "reason": null,
+        "elapsed_seconds": 379.4,
+        "summary": {
+          "endpoints": {
+            "block": {
+              "offered": 120,
+              "errors": 0,
+              "p50_ms": 4.5218370000000006,
+              "p95_ms": 7.073137999999999,
+              "status_counts": {
+                "200": 120
+              }
+            },
+            "comment": {
+              "offered": 480,
+              "errors": 0,
+              "p50_ms": 5.015517999999999,
+              "p95_ms": 7.977123000000001,
+              "status_counts": {
+                "201": 480
+              }
+            },
+            "continuation": {
+              "offered": 9599,
+              "errors": 0,
+              "p50_ms": 3.271545,
+              "p95_ms": 5.022873000000001,
+              "status_counts": {
+                "200": 9599
+              }
+            },
+            "delete": {
+              "offered": 24,
+              "errors": 0,
+              "p50_ms": 5.03379,
+              "p95_ms": 8.187037,
+              "status_counts": {
+                "200": 24
+              }
+            },
+            "direct": {
+              "offered": 2401,
+              "errors": 0,
+              "p50_ms": 2.08867,
+              "p95_ms": 3.488472,
+              "status_counts": {
+                "200": 2401
+              }
+            },
+            "follow": {
+              "offered": 480,
+              "errors": 0,
+              "p50_ms": 4.71525,
+              "p95_ms": 7.036389,
+              "status_counts": {
+                "200": 480
+              }
+            },
+            "home": {
+              "offered": 38401,
+              "errors": 0,
+              "p50_ms": 3.0384640000000003,
+              "p95_ms": 5.213150000000001,
+              "status_counts": {
+                "200": 38401
+              }
+            },
+            "like": {
+              "offered": 12000,
+              "errors": 0,
+              "p50_ms": 2.380758,
+              "p95_ms": 5.052484,
+              "status_counts": {
+                "200": 12000
+              }
+            },
+            "timeline": {
+              "offered": 2401,
+              "errors": 0,
+              "p50_ms": 2.666664,
+              "p95_ms": 5.256249,
+              "status_counts": {
+                "200": 2401
+              }
+            }
+          },
+          "multiplier": 2.0,
+          "requests": 66386,
+          "errors": 0,
+          "error_rate": {
+            "observed": 0.0,
+            "limit": 0.001,
+            "pass": true
+          },
+          "partial_feed_rate": {
+            "observed": 0.0,
+            "limit": 0.001,
+            "pass": true
+          },
+          "full_feed_p95_ms": {
+            "observed": 5.170362,
+            "limit": 250.0,
+            "pass": true
+          },
+          "post_create_p95_ms": {
+            "observed": 6.209441,
+            "limit": 100.0,
+            "pass": true
+          },
+          "push_final_recipient_p99_ms": {
+            "observed": 192.099,
+            "limit": 5000.0,
+            "pass": true
+          },
+          "counter_p99_ms": {
+            "observed": 170.109,
+            "limit": 2000.0,
+            "pass": true
+          },
+          "bounded_backlog": false,
+          "positive_backlog_slopes": [
+            [
+              0,
+              "capture_unjournalled",
+              0.0008783789338005901,
+              2.0
+            ],
+            [
+              1,
+              "pending_jobs",
+              0.000111101412510697,
+              1.0
+            ],
+            [
+              1,
+              "relay_backlog",
+              0.004376344358934295,
+              12.0
+            ],
+            [
+              1,
+              "unapplied_receipts",
+              0.0002847507850227842,
+              9.0
+            ],
+            [
+              2,
+              "capture_unjournalled",
+              0.0006005569357967657,
+              3.0
+            ],
+            [
+              2,
+              "relay_backlog",
+              0.007847086671299392,
+              24.0
+            ],
+            [
+              3,
+              "pending_jobs",
+              1.0794643234542899e-05,
+              1.0
+            ],
+            [
+              3,
+              "capture_unjournalled",
+              0.00017704293076832578,
+              1.0
+            ],
+            [
+              3,
+              "relay_backlog",
+              0.004447981979272718,
+              12.0
+            ],
+            [
+              3,
+              "unapplied_receipts",
+              1.0794643234542899e-05,
+              1.0
+            ]
+          ],
+          "verdicts": {
+            "oracle": true,
+            "history-oracle": true,
+            "live-history": true
+          }
+        }
+      }
+    },
+    "runs/record-0253-run-laptop-v4-quick-m2/phases-laptop-v4-quick-0": {
+      "category": "phase_durations",
+      "result": {
+        "seconds": {
+          "oracle": 30.478113181,
+          "reseed": "[unspecified]",
+          "trace": 181.883681541
+        },
+        "total_seconds": 338.732649405
+      }
+    },
+    "runs/record-0253-run-laptop-v4-quick-m2/summary": {
+      "category": "run_summary",
+      "result": {
+        "endpoints": {
+          "block": {
+            "offered": 120,
+            "errors": 0,
+            "p50_ms": 4.5218370000000006,
+            "p95_ms": 7.073137999999999,
+            "status_counts": {
+              "200": 120
+            }
+          },
+          "comment": {
+            "offered": 480,
+            "errors": 0,
+            "p50_ms": 5.015517999999999,
+            "p95_ms": 7.977123000000001,
+            "status_counts": {
+              "201": 480
+            }
+          },
+          "continuation": {
+            "offered": 9599,
+            "errors": 0,
+            "p50_ms": 3.271545,
+            "p95_ms": 5.022873000000001,
+            "status_counts": {
+              "200": 9599
+            }
+          },
+          "delete": {
+            "offered": 24,
+            "errors": 0,
+            "p50_ms": 5.03379,
+            "p95_ms": 8.187037,
+            "status_counts": {
+              "200": 24
+            }
+          },
+          "direct": {
+            "offered": 2401,
+            "errors": 0,
+            "p50_ms": 2.08867,
+            "p95_ms": 3.488472,
+            "status_counts": {
+              "200": 2401
+            }
+          },
+          "follow": {
+            "offered": 480,
+            "errors": 0,
+            "p50_ms": 4.71525,
+            "p95_ms": 7.036389,
+            "status_counts": {
+              "200": 480
+            }
+          },
+          "home": {
+            "offered": 38401,
+            "errors": 0,
+            "p50_ms": 3.0384640000000003,
+            "p95_ms": 5.213150000000001,
+            "status_counts": {
+              "200": 38401
+            }
+          },
+          "like": {
+            "offered": 12000,
+            "errors": 0,
+            "p50_ms": 2.380758,
+            "p95_ms": 5.052484,
+            "status_counts": {
+              "200": 12000
+            }
+          },
+          "timeline": {
+            "offered": 2401,
+            "errors": 0,
+            "p50_ms": 2.666664,
+            "p95_ms": 5.256249,
+            "status_counts": {
+              "200": 2401
+            }
+          }
+        },
+        "multiplier": 2.0,
+        "requests": 66386,
+        "errors": 0,
+        "error_rate": {
+          "observed": 0.0,
+          "limit": 0.001,
+          "pass": true
+        },
+        "partial_feed_rate": {
+          "observed": 0.0,
+          "limit": 0.001,
+          "pass": true
+        },
+        "full_feed_p95_ms": {
+          "observed": 5.170362,
+          "limit": 250.0,
+          "pass": true
+        },
+        "post_create_p95_ms": {
+          "observed": 6.209441,
+          "limit": 100.0,
+          "pass": true
+        },
+        "push_final_recipient_p99_ms": {
+          "observed": 192.099,
+          "limit": 5000.0,
+          "pass": true
+        },
+        "counter_p99_ms": {
+          "observed": 170.109,
+          "limit": 2000.0,
+          "pass": true
+        },
+        "bounded_backlog": false,
+        "positive_backlog_slopes": [
+          [
+            0,
+            "capture_unjournalled",
+            0.0008783789338005901,
+            2.0
+          ],
+          [
+            1,
+            "pending_jobs",
+            0.000111101412510697,
+            1.0
+          ],
+          [
+            1,
+            "relay_backlog",
+            0.004376344358934295,
+            12.0
+          ],
+          [
+            1,
+            "unapplied_receipts",
+            0.0002847507850227842,
+            9.0
+          ],
+          [
+            2,
+            "capture_unjournalled",
+            0.0006005569357967657,
+            3.0
+          ],
+          [
+            2,
+            "relay_backlog",
+            0.007847086671299392,
+            24.0
+          ],
+          [
+            3,
+            "pending_jobs",
+            1.0794643234542899e-05,
+            1.0
+          ],
+          [
+            3,
+            "capture_unjournalled",
+            0.00017704293076832578,
+            1.0
+          ],
+          [
+            3,
+            "relay_backlog",
+            0.004447981979272718,
+            12.0
+          ],
+          [
+            3,
+            "unapplied_receipts",
+            1.0794643234542899e-05,
+            1.0
+          ]
+        ],
+        "verdicts": {
+          "oracle": true,
+          "history-oracle": true,
+          "live-history": true
+        }
+      }
+    }
+  }
+}

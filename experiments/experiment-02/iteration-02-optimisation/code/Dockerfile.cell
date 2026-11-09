@@ -1,0 +1,28 @@
+# syntax=docker/dockerfile:1
+# The cell image (IMPLEMENTATION-SPEC-2.md section 13): stock PostgreSQL 18.3 with the `cell` extension
+# preloaded, the supervisor as PID 1 (runs as `postgres`), sql/ for the supervisor to apply at bootstrap.
+#
+# Stage 1 compiles ext/ against the server headers; stage 2 is the stock image plus the .so.
+# CELL_BUILD_TARGET selects the make target of stage 1: the default builds and links cell.so;
+# `objs` only compiles every source (use while parts of ext/ are missing and the link fails; the
+# resulting image has no cell.so and cannot start the extension).
+
+FROM postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db AS build
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends postgresql-server-dev-18 gcc make libc6-dev libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /build
+COPY ext ./ext
+ARG CELL_BUILD_TARGET=all
+RUN make -C ext ${CELL_BUILD_TARGET} \
+    && mkdir -p /out \
+    && if [ -f ext/cell.so ]; then cp ext/cell.so /out/cell.so; fi \
+    && test "$(pg_config --pkglibdir)" = /usr/lib/postgresql/18/lib
+
+FROM postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
+# /usr/lib/postgresql/18/lib is `pg_config --pkglibdir` of this image (checked in stage 1).
+COPY --from=build /out/ /usr/lib/postgresql/18/lib/
+COPY supervisor /app/supervisor
+COPY sql /app/sql
+USER postgres
+ENTRYPOINT ["/app/supervisor/supervisor.sh"]

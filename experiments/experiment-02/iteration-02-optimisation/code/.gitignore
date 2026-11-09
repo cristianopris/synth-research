@@ -1,0 +1,17 @@
+/target/
+.DS_Store
+.env
+.env.*
+results/
+__pycache__/
+ext/*.o
+ext/*.so
+ext/*.bc
+ext/agent_sm_test
+ext/state_test
+ext/tools/.build/
+.c1-e2e/
+ext/core
+ext/core.*
+compose.override.yaml
+.scratch/

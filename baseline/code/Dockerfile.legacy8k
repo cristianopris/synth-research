@@ -1,0 +1,18 @@
+# syntax=docker/dockerfile:1
+ARG POSTGRES_RUNTIME_IMAGE=postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
+FROM rust:1.94-bookworm@sha256:6ae102bdbf528294bc79ad6e1fae682f6f7c2a6e6621506ba959f9685b308a55 AS build
+RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev && rm -rf /var/lib/apt/lists/*
+WORKDIR /build
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+COPY migrations ./migrations
+RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/usr/local/cargo/git --mount=type=cache,target=/build/target cargo build --release --locked --bins && mkdir /out && cp target/release/api target/release/worker target/release/admin target/release/bench /out/
+FROM ${POSTGRES_RUNTIME_IMAGE}
+RUN apt-get update && apt-get install -y --no-install-recommends openssl curl ca-certificates libpq5 && rm -rf /var/lib/apt/lists/*
+COPY --from=build /out/ /app/bin/
+COPY migrations /app/migrations
+COPY scripts/container /app/scripts
+COPY config /app/config
+COPY SPEC.txt /app/SPEC.txt
+WORKDIR /app
+ENTRYPOINT ["/app/scripts/entrypoint.sh"]

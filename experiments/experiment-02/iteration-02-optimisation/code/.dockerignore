@@ -1,0 +1,11 @@
+.git
+target
+results
+*.md
+.DS_Store
+ext/*.o
+ext/*.so
+ext/*.bc
+ext/agent_sm_test
+ext/state_test
+.scratch
