@@ -111,11 +111,11 @@ The systems compared:
 
 | System | Load | Data | Read p95 | Read p99 | Post p95 | Errors (load) | Wrong reads (load) | Serving CPU used | Fault test | Errors under faults | Wrong reads (faults) | Acked writes lost |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Stage 5, Conventional Distributed | 4× | 1× | 105 ms | 145 ms | 86 ms | 15.6% ❌ | 0 | 3.83 cores | crash test only: recovered in 6 s | – | – | – |
-| Iteration 1, Monolithic In-Memory | 4× | 1× | 0.19 ms | 0.65 ms | 0.58 ms | 0% | 0 | 0.12 cores | ❌ fail: each fault stops the service | 39.4%; engine kill 100%, database pause 20.3% | 0 | none seen ¹ |
-| Iteration 1, Monolithic In-Memory | 8× | 1× | 0.18 ms | 0.41 ms | 0.51 ms | 0% | 0 | 0.20 cores | ❌ fail: each fault stops the service | 38.4%; engine pause 96.9%, database kill 20.0% | 0 | none seen ¹ |
-| C-Optimised, Specialised Distributed PostgreSQL | 4× | 1× | 0.35 ms | 0.63 ms | 3.2 ms | 0% | 0 | 0.50 cores | ⚠️ verifier says "meets", but reads after a cell rejoined reached 5.2 ms | 0% (1 error in 219,224 actions) | 0 | 0 |
-| C-Optimised, Specialised Distributed PostgreSQL | 8× | 1× | 0.50 ms | 1.01 ms | 15.9 ms | 0% | 0 | 1.04 cores | ❌ narrow fail | 0.24%, 2 pause windows at 2.1% and 3.9% | 1 | 0 |
+| [Stage 5, Conventional Distributed](experiments/experiment-01/iteration-05/code) | 4× | 1× | 105 ms | 145 ms | 86 ms | 15.6% ❌ | 0 | 3.83 cores | crash test only: recovered in 6 s | – | – | – |
+| [Iteration 1, Monolithic In-Memory](experiments/experiment-02/iteration-01/code) | 4× | 1× | 0.19 ms | 0.65 ms | 0.58 ms | 0% | 0 | 0.12 cores | ❌ fail: each fault stops the service | 39.4%; engine kill 100%, database pause 20.3% | 0 | none seen ¹ |
+| [Iteration 1, Monolithic In-Memory](experiments/experiment-02/iteration-01/code) | 8× | 1× | 0.18 ms | 0.41 ms | 0.51 ms | 0% | 0 | 0.20 cores | ❌ fail: each fault stops the service | 38.4%; engine pause 96.9%, database kill 20.0% | 0 | none seen ¹ |
+| [C-Optimised, Specialised Distributed PostgreSQL](experiments/experiment-02/iteration-02-optimisation/code) | 4× | 1× | 0.35 ms | 0.63 ms | 3.2 ms | 0% | 0 | 0.50 cores | ⚠️ verifier says "meets", but reads after a cell rejoined reached 5.2 ms | 0% (1 error in 219,224 actions) | 0 | 0 |
+| [C-Optimised, Specialised Distributed PostgreSQL](experiments/experiment-02/iteration-02-optimisation/code) | 8× | 1× | 0.50 ms | 1.01 ms | 15.9 ms | 0% | 0 | 1.04 cores | ❌ narrow fail | 0.24%, 2 pause windows at 2.1% and 3.9% | 1 | 0 |
 
 ¹ Iteration 1 does not answer lookups of a request's recorded outcome, so the verifier's lost-write
 check could not run; no read showed a missing change. The database was killed and paused but
